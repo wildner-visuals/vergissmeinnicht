@@ -1,12 +1,12 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-11-27-gruppen';
+  const NEWS_ID = '2026-11-28-gruppen';
   const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
-    ['Abenteuer-Look:', 'Neues Design mit Bergen, Zelt und Wanderroute.'],
-    ['Große Gruppen:', 'Anziehsachen, Hygiene, Elektronik, Kamera, Angelzeug, Sport und mehr. Neu ist auch die Urlaubsart Angeln.'],
-    ['Deine Reihenfolge:', 'Unter „Gruppen ordnen“ verschieben oder eigene anlegen. Mit ✎ wandert eine Sache in eine andere Gruppe.']
+    ['Kategoriensystem ausgebaut:', 'Große Gruppen von Hygiene bis Angelzeug, neue Urlaubsart Angeln.'],
+    ['Sortierung konfigurierbar:', 'Unter „Gruppen ordnen“ verschieben oder anlegen, mit ✎ Einträge umhängen.'],
+    ['Neues Theme:', 'Vektor-Landschaft mit Bergen, Zelt und Wanderroute.']
   ];
   const KEY = 'vergissmeinnicht.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }
