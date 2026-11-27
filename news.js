@@ -1,9 +1,10 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-11-28-gruppen';
+  const NEWS_ID = '2026-11-28-icon';
   const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
+    ['App-Icon neu gerendert:', 'Gleiche Farben und Motive wie das Titelbild.'],
     ['Kategoriensystem ausgebaut:', 'Große Gruppen von Hygiene bis Angelzeug, neue Urlaubsart Angeln.'],
     ['Sortierung konfigurierbar:', 'Unter „Gruppen ordnen“ verschieben oder anlegen, mit ✎ Einträge umhängen.'],
     ['Neues Theme:', 'Vektor-Landschaft mit Bergen, Zelt und Wanderroute.']
