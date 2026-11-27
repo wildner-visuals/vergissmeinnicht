@@ -1,0 +1,194 @@
+/* Reine Logik ohne Oberfläche: Vorschläge, Diktat, Wetter, Kalender. */
+(() => {
+  'use strict';
+
+  const CATS = {
+    foto: ['📷', 'Kamera & Video'],
+    doku: ['🪪', 'Dokumente & Geld'],
+    tech: ['🔌', 'Technik'],
+    kleidung: ['👕', 'Kleidung'],
+    schuhe: ['👟', 'Schuhe'],
+    bad: ['🧴', 'Bad & Gesundheit'],
+    sport: ['🏄', 'Sport & Aktivität'],
+    sonst: ['🎒', 'Sonstiges']
+  };
+
+  const TYPES = {
+    relax: '🏖️ Relaxen', hotel: '🏨 Hotel', stadt: '🏙️ Städtetrip', aktiv: '🥾 Aktiv & Wandern',
+    wasser: '🤿 Wasser', surf: '🏄 Surfen', rad: '🚴 Radfahren', klettern: '🧗 Klettern',
+    ski: '⛷️ Ski & Snowboard', camping: '⛺ Camping', kreuzfahrt: '🛳️ Kreuzfahrt',
+    roadtrip: '🚐 Roadtrip', festival: '🎪 Festival', business: '💼 Beruflich'
+  };
+
+  const EXTRAS = { foto: '📷 Foto & Video', drohne: '🚁 Drohne', laptop: '💻 Laptop', ausland: '🌍 Ausland' };
+  const TRAVEL = { auto: '🚗 Auto', flug: '✈️ Flug', bahn: '🚆 Bahn', schiff: '⛴️ Schiff', rad: '🚲 Rad' };
+
+  // 'Emoji Name' oder 'Emoji Name*n' (n = eins je n Tage, 1* = pro Tag plus eins, höchstens 10)
+  const parse = (cat, list) => list.map((s) => {
+    const [head, per] = s.split('*');
+    const i = head.indexOf(' ');
+    return { icon: head.slice(0, i), name: head.slice(i + 1), cat, per: per ? Number(per) : 0 };
+  });
+  const set = (o) => Object.entries(o).flatMap(([cat, list]) => parse(cat, list));
+
+  const BASE = set({
+    doku: ['🪪 Ausweis', '💳 Bankkarte', '💶 Bargeld', '🏥 Krankenkassenkarte', '🔑 Schlüssel'],
+    tech: ['📱 Handy', '🔌 Ladekabel', '🔋 Powerbank', '🎧 Kopfhörer'],
+    kleidung: ['🩲 Unterhosen*1', '🧦 Socken*1', '👕 T-Shirts*1.5', '👖 Hosen*4', '🧥 Pullover*5', '😴 Schlafsachen', '🧺 Wäschebeutel'],
+    schuhe: ['👟 Bequeme Schuhe'],
+    bad: ['🪥 Zahnbürste', '🦷 Zahnpasta', '🧴 Duschgel & Shampoo', '🌸 Deo', '💊 Medikamente', '🩹 Pflaster']
+  });
+
+  const BY_TYPE = {
+    relax: set({ kleidung: ['🩳 Badesachen', '🩳 Kurze Hose'], schuhe: ['🩴 Badelatschen'], sonst: ['🏖️ Strandtuch', '📚 Buch', '🕶️ Sonnenbrille'] }),
+    hotel: set({ kleidung: ['👔 Schickes Outfit'], sonst: ['📄 Buchungsbestätigung'] }),
+    stadt: set({ sonst: ['🎒 Tagesrucksack', '💧 Trinkflasche'], schuhe: ['👟 Eingelaufene Laufschuhe'] }),
+    aktiv: set({ schuhe: ['🥾 Wanderschuhe'], kleidung: ['🧦 Wandersocken*3', '👚 Funktionsshirts*3'], sonst: ['🎒 Tagesrucksack', '💧 Trinkflasche'], sport: ['🗺️ Karte oder Offline-Navigation', '🔦 Stirnlampe'] }),
+    wasser: set({ kleidung: ['🩳 Badesachen'], sport: ['🤿 Schnorchel & Maske', '👝 Wasserdichter Beutel'], sonst: ['🏖️ Mikrofaser-Handtuch'] }),
+    surf: set({ sport: ['🏄 Surfbrett', '🤿 Neoprenanzug', '🧴 Surfwachs', '🔗 Leash', '🔧 Finnen & Schlüssel'], kleidung: ['🩳 Badesachen', '👕 Lycra-Shirt'], sonst: ['🏖️ Poncho-Handtuch'] }),
+    rad: set({ sport: ['🚲 Fahrrad', '⛑️ Fahrradhelm', '🧤 Radhandschuhe', '🔧 Flickzeug & Multitool', '💨 Luftpumpe', '🛞 Ersatzschlauch', '💡 Fahrradlicht', '🔒 Schloss'], kleidung: ['🩳 Radhosen*3', '👕 Radtrikots*3'], sonst: ['💧 Trinkflasche'] }),
+    klettern: set({ sport: ['🧗 Klettergurt', '👟 Kletterschuhe', '⛑️ Kletterhelm', '🪢 Seil', '🔗 Karabiner & Sicherung', '🤍 Chalkbag'] }),
+    ski: set({ sport: ['🎿 Ski oder Snowboard', '🥾 Skischuhe', '⛑️ Skihelm', '🥽 Skibrille', '🎫 Skipass'], kleidung: ['🧥 Skijacke', '👖 Skihose', '🩳 Skiunterwäsche*3', '🧦 Skisocken*3', '🧤 Handschuhe', '🧣 Schal oder Schlauchtuch'] }),
+    camping: set({ sport: ['⛺ Zelt', '🛌 Schlafsack', '🛏️ Isomatte', '🔥 Kocher & Gas', '🍳 Topf & Besteck', '🔪 Taschenmesser', '🔦 Stirnlampe', '🧨 Feuerzeug'], sonst: ['🗑️ Müllbeutel', '🧻 Toilettenpapier'] }),
+    kreuzfahrt: set({ doku: ['🎫 Schiffstickets'], kleidung: ['🤵 Abendgarderobe', '🩳 Badesachen'], bad: ['💊 Mittel gegen Seekrankheit'] }),
+    roadtrip: set({ doku: ['🚘 Führerschein', '📄 Fahrzeugschein'], tech: ['🔌 Auto-Ladegerät', '📱 Handyhalterung'], sonst: ['🍫 Snacks', '💧 Trinkflasche'] }),
+    festival: set({ doku: ['🎫 Ticket'], sport: ['⛺ Zelt', '🛌 Schlafsack', '🛏️ Isomatte'], bad: ['👂 Ohrstöpsel', '🧻 Feuchttücher'], sonst: ['🌂 Regencape'] }),
+    business: set({ kleidung: ['👔 Hemden*1.5', '🤵 Anzug oder Blazer'], schuhe: ['👞 Schicke Schuhe'], tech: ['💻 Laptop', '🔌 Laptop-Ladegerät'], sonst: ['📓 Unterlagen'] })
+  };
+
+  const BY_EXTRA = {
+    foto: set({ foto: ['📷 Kamera', '🔭 Objektive', '🔋 Kamera-Akkus', '🔌 Akku-Ladegerät', '💾 SD-Karten', '📐 Stativ', '🎙️ Mikrofon', '🕶️ ND-Filter', '🧽 Reinigungstuch', '📹 Action-Cam', '🔩 Action-Cam-Halterungen', '💽 SSD oder Festplatte', '🔌 Kartenleser'] }),
+    drohne: set({ foto: ['🚁 Drohne', '🎮 Drohnen-Fernsteuerung', '🔋 Drohnen-Akkus', '🔌 Drohnen-Ladegerät', '🌀 Ersatz-Propeller', '📄 Drohnen-Nachweis & Versicherung', '💾 SD-Karten'] }),
+    laptop: set({ tech: ['💻 Laptop', '🔌 Laptop-Ladegerät'] }),
+    ausland: set({ doku: ['🛂 Reisepass oder Ausweis (Ausland)', '🌍 Auslandskrankenversicherung', '💳 Kreditkarte'], tech: ['🔌 Reiseadapter'] })
+  };
+
+  const BY_TRAVEL = {
+    flug: set({ doku: ['🎫 Flugtickets & Bordkarte'], bad: ['👝 Flüssigkeiten-Beutel'], sonst: ['🛌 Nackenkissen'] }),
+    bahn: set({ doku: ['🎫 Zugticket'] }),
+    auto: set({ doku: ['🚘 Führerschein'] }),
+    schiff: set({ doku: ['🎫 Fährticket'] }),
+    rad: []
+  };
+
+  const WEATHER = {
+    heiss: set({ bad: ['🧴 Sonnencreme', '🦟 Mückenschutz'], kleidung: ['🩳 Kurze Hose', '🧢 Cap oder Sonnenhut'], sonst: ['🕶️ Sonnenbrille', '💧 Trinkflasche'] }),
+    mild: set({ kleidung: ['🧥 Leichte Jacke'] }),
+    kalt: set({ kleidung: ['🧥 Winterjacke', '🧣 Schal', '🧤 Handschuhe', '🧶 Mütze', '🩳 Lange Unterwäsche*3'], schuhe: ['🥾 Warme Schuhe'], bad: ['💄 Lippenpflege'] }),
+    regen: set({ kleidung: ['🧥 Regenjacke'], sonst: ['☂️ Regenschirm'] })
+  };
+
+  const CATALOG = [BASE, ...Object.values(BY_TYPE), ...Object.values(BY_EXTRA), ...Object.values(BY_TRAVEL), ...Object.values(WEATHER)].flat();
+
+  const norm = (s) => s.trim().toLowerCase();
+  const KNOWN = new Map();
+  CATALOG.forEach((i) => KNOWN.has(norm(i.name)) || KNOWN.set(norm(i.name), i));
+
+  const utc = (d) => Date.parse(d + 'T00:00:00Z');
+  const addDays = (d, n) => new Date(utc(d) + n * 864e5).toISOString().slice(0, 10);
+  const tripDays = (from, to) => Math.max(1, Math.round((utc(to) - utc(from)) / 864e5) + 1);
+
+  const qtyFor = (per, days) => {
+    if (!per) return 1;
+    return Math.min(per === 1 ? 10 : 7, Math.max(1, Math.ceil(days / per) + (per === 1 ? 1 : 0)));
+  };
+
+  const weatherKeys = (w) => {
+    if (!w) return [];
+    const k = [];
+    if (w.tmax >= 22) k.push('heiss');
+    if (w.tmin < 14 && w.tmin >= 5) k.push('mild');
+    if (w.tmin < 5 || w.snow) k.push('kalt');
+    if (w.rainDays > 0) k.push('regen');
+    return k;
+  };
+
+  // trip: {from,to,types,extras,travel}; weather: summarize() oder null; own: Stammsachen
+  const suggest = (trip, weather, own) => {
+    const days = tripDays(trip.from, trip.to);
+    const lists = [
+      ...(own || []).map((o) => [{ icon: iconFor(o.name, o.cat), name: o.name, cat: o.cat, per: 0 }]),
+      BASE,
+      ...(trip.types || []).map((t) => BY_TYPE[t] || []),
+      ...(trip.extras || []).map((t) => BY_EXTRA[t] || []),
+      BY_TRAVEL[trip.travel] || [],
+      ...weatherKeys(weather).map((k) => WEATHER[k])
+    ];
+    const seen = new Set();
+    return lists.flat().filter((i) => !seen.has(norm(i.name)) && seen.add(norm(i.name)))
+      .map((i) => ({ icon: i.icon, name: i.name, cat: i.cat, qty: qtyFor(i.per, days) }));
+  };
+
+  const iconFor = (name, cat) => (KNOWN.get(norm(name)) || {}).icon || (CATS[cat] || CATS.sonst)[0];
+  const catFor = (name) => (KNOWN.get(norm(name)) || {}).cat || 'sonst';
+
+  const NUMBERS = { ein: 1, eine: 1, einen: 1, einmal: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, zwölf: 12 };
+  const FILLER = /^(ich (habe|hab|nehme|brauche|packe)( noch)?|noch|auch|dann|dazu|außerdem|und|mein|meine|meinen|der|die|das|den)\s+/i;
+
+  const entry = (raw, qty) => {
+    const known = KNOWN.get(norm(raw));
+    const name = known ? known.name : raw.charAt(0).toUpperCase() + raw.slice(1);
+    return { name, qty, cat: catFor(name), icon: iconFor(name, catFor(name)) };
+  };
+
+  // Aus einem gesprochenen oder getippten Satz einzelne Sachen machen
+  const parseDictation = (text) => String(text)
+    .split(/[,;\n]|\.(?:\s|$)|(?:^|\s)(?:und|sowie|außerdem|dann)(?=\s|$)/i)
+    .flatMap((chunk) => {
+      let s = chunk.trim().replace(/[.!?]+$/, '');
+      let prev;
+      do { prev = s; s = s.replace(FILLER, ''); } while (s !== prev);
+      if (!s) return [];
+      let qty = 1;
+      const m = s.match(/^(\d{1,2}|[a-zäöü]+)\s*(?:x|mal)?\s+(.+)$/i);
+      if (m && (/^\d/.test(m[1]) || NUMBERS[norm(m[1])])) {
+        qty = Number(m[1]) || NUMBERS[norm(m[1])];
+        s = m[2].replace(FILLER, '');
+      }
+      // Diktat ohne Kommas: nur trennen, wenn jedes Wort eine bekannte Sache ist
+      const words = s.split(/\s+/);
+      if (words.length > 1 && words.every((w) => KNOWN.has(norm(w)))) return words.map((w) => entry(w, 1));
+      return [entry(s, qty)];
+    });
+
+  const avg = (a) => { const v = a.filter((x) => typeof x === 'number'); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+
+  // Open-Meteo "daily" zu einer Kurzfassung
+  const summarize = (d) => {
+    if (!d || !d.time) return null;
+    const tmax = avg(d.temperature_2m_max || []);
+    const tmin = avg(d.temperature_2m_min || []);
+    if (tmax === null || tmin === null) return null;
+    const days = d.time.map((date, i) => ({
+      date,
+      max: d.temperature_2m_max[i],
+      min: d.temperature_2m_min[i],
+      rain: (d.precipitation_sum || [])[i] || 0,
+      snow: (d.snowfall_sum || [])[i] || 0,
+      code: (d.weather_code || [])[i]
+    })).filter((x) => typeof x.max === 'number');
+    return {
+      tmax: Math.round(tmax), tmin: Math.round(tmin),
+      rainDays: days.filter((x) => x.rain >= 1).length,
+      total: days.length,
+      snow: days.some((x) => x.snow > 0),
+      days
+    };
+  };
+
+  const icsText = (s) => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+
+  // Kalendereintrag für den Abend vor der Rückreise, 20 Uhr Ortszeit
+  const ics = (trip) => {
+    const day = addDays(trip.to, -1).replace(/-/g, '');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Vergissmeinnicht//DE', 'BEGIN:VEVENT',
+      `UID:${trip.id}@vergissmeinnicht`, `DTSTAMP:${day}T000000Z`, `DTSTART:${day}T200000`, 'DURATION:PT30M',
+      `SUMMARY:${icsText('Vergissmeinnicht: Rückreise-Check ' + trip.place)}`,
+      `DESCRIPTION:${icsText('Alles wieder einpacken und abhaken. Kamerazeug zuerst!')}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:Rückreise-Check', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+  };
+
+  const Logic = { CATS, TYPES, EXTRAS, TRAVEL, suggest, parseDictation, summarize, iconFor, catFor, tripDays, addDays, ics };
+  globalThis.Logic = Logic;
+})();
