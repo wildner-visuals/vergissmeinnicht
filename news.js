@@ -1,12 +1,12 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-11-27';
-  const TITLE = 'Neu: Vergissmeinnicht';
+  const NEWS_ID = '2026-11-27-gruppen';
+  const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
-    ['Reise anlegen:', 'Ziel, Zeitraum und Urlaubsart wählen. Wetter und Packvorschläge kommen von selbst.'],
-    ['Eintragen:', 'Tippen oder diktieren. Eigene Dauerbrenner unter „Stammsachen“ merken.'],
-    ['Rückreise-Check:', 'Am letzten Abend abhaken, was wieder drin ist. Kamerazeug steht oben.']
+    ['Abenteuer-Look:', 'Neues Design mit Bergen, Zelt und Wanderroute.'],
+    ['Große Gruppen:', 'Anziehsachen, Hygiene, Elektronik, Kamera, Angelzeug, Sport und mehr. Neu ist auch die Urlaubsart Angeln.'],
+    ['Deine Reihenfolge:', 'Unter „Gruppen ordnen“ verschieben oder eigene anlegen. Mit ✎ wandert eine Sache in eine andere Gruppe.']
   ];
   const KEY = 'vergissmeinnicht.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }

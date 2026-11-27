@@ -41,4 +41,10 @@ ok(L.addDays('2027-03-01', -1) === '2027-02-28', 'Vortag');
 const ics = L.ics({ id: 'x', place: 'Porto, Portugal', to: '2027-07-07' });
 ok(ics.includes('DTSTART:20270706T200000') && ics.includes('BEGIN:VALARM') && ics.includes('Porto\\, Portugal'), 'Kalender');
 
+s = L.suggest(trip({ types: ['angeln'] }), null, []);
+ok(s.find((i) => i.name === 'Angelruten').cat === 'angeln', 'Angeln');
+ok(L.suggest(trip({ types: Object.keys(L.TYPES) }), { tmax: 25, tmin: 0, rainDays: 1, snow: true }, []).every((i) => L.CATS[i.cat]), 'alle Gruppen bekannt');
+ok(JSON.stringify(L.sortGroups(['c', 'weg', 'a'], ['a', 'b', 'c'])) === '["c","a","b"]', 'Gruppen-Reihenfolge');
+ok(!ics.includes('Kamera'), 'Kalender neutral');
+
 print(fails ? fails + ' Fehler' : 'Alle Tests bestanden');

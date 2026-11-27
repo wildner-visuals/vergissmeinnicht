@@ -7,9 +7,14 @@
   const load = () => {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
-      if (d && Array.isArray(d.trips)) return { trips: d.trips, own: d.own || [] };
+      if (d && Array.isArray(d.trips)) {
+        const own = d.own || [];
+        // "Schuhe" gehört seit Version 2 zu den Anziehsachen
+        [...own, ...d.trips.flatMap((t) => t.items)].forEach((i) => { if (i.cat === 'schuhe') i.cat = 'kleidung'; });
+        return { trips: d.trips, own, groups: d.groups || [], order: d.order || [] };
+      }
     } catch (e) { /* leerer Start */ }
-    return { trips: [], own: [] };
+    return { trips: [], own: [], groups: [], order: [] };
   };
   let data = load();
   let view = { page: 'home' };
@@ -23,6 +28,9 @@
     catch (e) { toast('Speichern ging nicht. Bitte eine Sicherung exportieren.'); }
   };
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  // Feste und eigene Gruppen, in der selbst gewählten Reihenfolge
+  const cats = () => Object.assign({}, L.CATS, Object.fromEntries(data.groups.map((g) => [g.id, ['📦', g.name]])));
+  const groupIds = () => L.sortGroups(data.order, Object.keys(cats()));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const fmt = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', o || { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -111,18 +119,28 @@
   const chips = (group, options, selected) => `<div class="chips">${Object.entries(options).map(([k, v]) =>
     `<button type="button" class="chip" data-act="chip" data-group="${group}" data-key="${k}" aria-pressed="${selected.includes(k)}">${v}</button>`).join('')}</div>`;
 
-  const catOptions = (sel) => Object.entries(L.CATS).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v[0]} ${v[1]}</option>`).join('');
+  const catOptions = (sel) => { const c = cats(); return groupIds().map((k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${c[k][0]} ${esc(c[k][1])}</option>`).join(''); };
+
+  const HERO = `<svg class="scene" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="360" height="130" fill="#f4a259"/><rect width="360" height="55" fill="#e9774a"/><circle cx="265" cy="62" r="26" fill="#ffe08a"/>
+    <path d="M0 96 60 42 98 78 150 28 224 96 268 66 360 112V130H0Z" fill="#5b7f73"/><path d="m150 28 17 17-9-3-8 7-8-6-9 3ZM60 42l14 13-9-2-6 5-7-5-6 2Z" fill="#fff6e3"/>
+    <path d="M0 108q70-24 150-4t210-8v34H0Z" fill="#2f5d47"/>
+    <path d="m40 112 18-32 18 32Z" fill="#e0712c"/><path d="m58 80 7 32H51Z" fill="#7a3516"/>
+    <g fill="#1e4231"><path d="m300 112 12-34 12 34Z"/><path d="m322 116 10-28 10 28Z"/><path d="m14 112 8-24 8 24Z"/></g>
+    <path d="M84 118q40-14 78 0t92-8q22-6 30-22" fill="none" stroke="#fff6e3" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <path d="m279 80 10 10m0-10-10 10" stroke="#c93a4f" stroke-width="4" stroke-linecap="round"/></svg>`;
 
   const pages = {
     home() {
       const list = [...data.trips].sort((a, b) => (a.to < today()) - (b.to < today()) || a.from.localeCompare(b.from));
-      return `<header class="home"><img src="icons/icon-192.png" alt=""><h1>Vergissmeinnicht</h1><p class="muted">Gut packen. Alles wieder mit heim.</p></header>
+      return `<header class="hero">${HERO}<div><h1>Vergissmeinnicht</h1><p>Auf ins Abenteuer. Alles wieder mit heim.</p></div></header>
         <button class="btn" data-act="new">＋ Neue Reise</button>
         ${list.length ? '<h2>Meine Reisen</h2>' : ''}
         ${list.map((t) => { const s = status(t); return `<button class="card trip" data-act="open" data-id="${t.id}">
-          <b>${esc(t.place)}</b><span class="muted small">${fmt(t.from)} – ${fmt(t.to)}${t.to < today() ? ' · vorbei' : ''} · ${s.text}</span>
+          <b>📍 ${esc(t.place)}</b><span class="muted small">${fmt(t.from)} – ${fmt(t.to)}${t.to < today() ? ' · vorbei' : ''} · ${s.text}</span>
           <div class="bar"><i style="width:${s.all ? s.done / s.all * 100 : 0}%"></i></div></button>`; }).join('')}
         <button class="btn ghost" data-act="own">⭐ Meine Stammsachen (${data.own.length})</button>
+        <button class="btn ghost" data-act="groups">↕️ Gruppen ordnen</button>
         <h2>Sicherung</h2>
         <div class="row"><button class="btn ghost" data-act="export">Exportieren</button><label class="btn ghost" style="margin:12px 0 0">Importieren<input type="file" accept="application/json,.json" id="import" hidden></label></div>
         <p class="muted small" style="margin-top:14px">Deine Listen bleiben auf diesem Gerät. Für das Wetter gehen nur Ort und Zeitraum an Open-Meteo.</p>`;
@@ -162,21 +180,23 @@
         if (view.mode === 'case') return `<button class="tile ${cls}" data-act="tick" data-id="${i.id}" aria-pressed="${on}"><span>${i.icon}</span>${label}</button>`;
         return `<li class="item ${cls}"><button class="tick" data-act="tick" data-id="${i.id}" aria-pressed="${on}"><span class="box">${on ? '✓' : ''}</span><span>${i.icon}</span><span class="name">${label}</span></button>
           ${back ? `<button class="side" data-act="left" data-id="${i.id}" aria-pressed="${i.left}">${i.left ? 'doch mit' : 'bleibt da'}</button>`
-            : `<button class="side" data-act="qty" data-id="${i.id}" aria-label="Anzahl von ${esc(i.name)} ändern">${i.qty}×</button><button class="side" data-act="remove" data-id="${i.id}" aria-label="${esc(i.name)} entfernen">✕</button>`}</li>`;
+            : `<button class="side" data-act="item" data-id="${i.id}" aria-label="Anzahl und Gruppe von ${esc(i.name)} ändern">✎</button><button class="side" data-act="remove" data-id="${i.id}" aria-label="${esc(i.name)} entfernen">✕</button>`}</li>`;
       };
 
-      // Beim Rückreise-Check steht das Kamerazeug oben (erste Kategorie)
-      const groups = Object.entries(L.CATS).map(([k, [icon, title]]) => {
-        const g = items.filter((i) => (L.CATS[i.cat] ? i.cat : 'sonst') === k);
+      const all = cats();
+      const groups = groupIds().map((k) => {
+        const [icon, title] = all[k];
+        const g = items.filter((i) => (all[i.cat] ? i.cat : 'sonst') === k);
         if (!g.length) return '';
         const n = g.filter((i) => back ? i.back || i.left : i.packed).length;
         const body = view.mode === 'case' ? `<div class="grid">${g.map(render1).join('')}</div>` : `<ul class="list">${g.map(render1).join('')}</ul>`;
-        return `<h2>${icon} ${title} · ${n}/${g.length}</h2>${body}`;
+        return `<h2>${icon} ${esc(title)} · ${n}/${g.length}</h2>${body}`;
       }).join('');
+      const edit = t.items.find((i) => i.id === view.item);
 
       return `<button class="back" data-act="home">‹ Alle Reisen</button>
-        <h1>${esc(t.place)}</h1><p class="muted">${fmt(t.from)} – ${fmt(t.to)} · ${L.tripDays(t.from, t.to)} Tage</p>
-        ${remind ? '<button class="banner btn" data-act="phase" data-phase="back" style="background:var(--yellow);color:#17213a">🌙 Letzte Nacht? Jetzt gegenchecken, besonders das Kamerazeug.</button>' : ''}
+        <header class="hero">${HERO}<div><h1>${esc(t.place)}</h1><p>${fmt(t.from)} – ${fmt(t.to)} · ${L.tripDays(t.from, t.to)} Tage</p></div></header>
+        ${remind ? '<button class="banner btn" data-act="phase" data-phase="back" style="background:var(--yellow);color:#17213a">🌙 Letzte Nacht? Jetzt gegenchecken, ob alles wieder dabei ist.</button>' : ''}
         ${weather}
         <div class="seg"><button data-act="phase" data-phase="pack" aria-pressed="${!back}">🧳 Packen</button><button data-act="phase" data-phase="back" aria-pressed="${back}">🏠 Rückreise</button></div>
         <div class="seg"><button data-act="mode" data-mode="list" aria-pressed="${view.mode !== 'case'}">Liste</button><button data-act="mode" data-mode="case" aria-pressed="${view.mode === 'case'}">Koffer-Ansicht</button></div>
@@ -185,7 +205,12 @@
           : back && !items.length ? 'Noch nichts als gepackt abgehakt. Erst unter „Packen“ abhaken, was mitkommt.'
           : `<b>${done} von ${items.length}</b> ${back ? 'wieder drin' : 'gepackt'}`}
           <div class="bar"><i style="width:${items.length ? done / items.length * 100 : 0}%"></i></div></div>
+        <button class="link" data-act="groups">↕️ Gruppen ordnen</button>
         ${view.mode === 'case' ? `<div class="suitcase">${groups}</div>` : groups}
+        ${edit ? `<div class="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-label="Eintrag ändern"><b>${edit.icon} ${esc(edit.name)}</b>
+          <label>Anzahl</label><div class="row stepper"><button class="btn ghost fit" data-act="step" data-by="-1" aria-label="Weniger">−</button><strong>${edit.qty}</strong><button class="btn ghost fit" data-act="step" data-by="1" aria-label="Mehr">＋</button></div>
+          <label for="itemCat">Gruppe</label><select id="itemCat">${catOptions(all[edit.cat] ? edit.cat : 'sonst')}</select>
+          <button class="btn" data-act="closeItem">Fertig</button></div></div>` : ''}
 
         <div class="add"><h2>Selbst eintragen oder diktieren</h2>
           <textarea id="dict" rows="2" placeholder="z. B. Stativ, drei T-Shirts und Nackenkissen">${esc(dictText)}</textarea>
@@ -199,11 +224,24 @@
         <button class="btn danger" data-act="delete">Reise löschen</button>`;
     },
 
+    groups() {
+      const all = cats();
+      const ids = groupIds();
+      return `<button class="back" data-act="leaveGroups">‹ Zurück</button><h1>↕️ Gruppen ordnen</h1>
+        <p class="muted">Am Griff ☰ ziehen oder die Pfeile nutzen. Gilt für alle Reisen.</p>
+        <ul class="list sortable">${ids.map((k, n) => `<li class="item" data-group-id="${k}"><span class="handle" aria-hidden="true">☰</span><span class="grow name">${all[k][0]} ${esc(all[k][1])}</span>
+          ${data.groups.some((g) => g.id === k) ? `<button class="side" data-act="groupRemove" data-id="${k}" aria-label="Gruppe ${esc(all[k][1])} löschen">✕</button>` : ''}
+          <button class="side" data-act="move" data-id="${k}" data-by="-1" aria-label="${esc(all[k][1])} nach oben"${n ? '' : ' disabled'}>▲</button>
+          <button class="side" data-act="move" data-id="${k}" data-by="1" aria-label="${esc(all[k][1])} nach unten"${n < ids.length - 1 ? '' : ' disabled'}>▼</button></li>`).join('')}</ul>
+        <label for="groupName">Eigene Gruppe anlegen</label>
+        <div class="row"><input id="groupName" class="grow" maxlength="40" placeholder="z. B. Hundesachen"><button class="btn fit" data-act="groupAdd">Anlegen</button></div>`;
+    },
+
     own() {
       return `<button class="back" data-act="home">‹ Zurück</button><h1>⭐ Stammsachen</h1>
-        <p class="muted">Was immer mitkommt, zum Beispiel deine eigene Kameraausrüstung. Wird bei jeder neuen Reise vorgeschlagen.</p>
+        <p class="muted">Was immer mitkommt, zum Beispiel die Ausrüstung für dein Hobby. Wird bei jeder neuen Reise vorgeschlagen.</p>
         <label for="ownText">Neue Sachen (mehrere mit Komma)</label>
-        <textarea id="ownText" rows="2" placeholder="z. B. Weitwinkel-Objektiv, Gimbal"></textarea>
+        <textarea id="ownText" rows="2" placeholder="z. B. Nackenkissen, Angelrute, Gimbal"></textarea>
         <label for="ownCat">Kategorie</label><select id="ownCat"><option value="">Automatisch</option>${catOptions('')}</select>
         <button class="btn" data-act="ownAdd">Hinzufügen</button>
         ${data.own.length ? `<h2>Gemerkt</h2><ul class="list">${data.own.map((o, n) => `<li class="item"><span class="tick"><span>${L.iconFor(o.name, o.cat)}</span><span class="name">${esc(o.name)}</span></span><button class="side" data-act="ownRemove" data-n="${n}" aria-label="${esc(o.name)} entfernen">✕</button></li>`).join('')}</ul>` : ''}`;
@@ -320,6 +358,32 @@
     new: () => { draft = newDraft(); go({ page: 'form' }); },
     open: (el) => openTrip(data.trips.find((t) => t.id === el.dataset.id)),
     own: () => go({ page: 'own' }),
+    groups: () => go({ page: 'groups', from: view }),
+    leaveGroups: () => { view = view.from; render(); window.scrollTo(0, 0); },
+    move: (el) => {
+      const ids = groupIds();
+      const n = ids.indexOf(el.dataset.id);
+      const to = n + Number(el.dataset.by);
+      if (to < 0 || to >= ids.length) return;
+      [ids[n], ids[to]] = [ids[to], ids[n]];
+      data.order = ids;
+      save(); render();
+    },
+    groupAdd: () => {
+      const name = document.getElementById('groupName').value.trim().slice(0, 40);
+      if (!name) return toast('Bitte einen Namen eintippen.');
+      const id = 'g' + uid();
+      data.order = [id, ...groupIds()];
+      data.groups.push({ id, name });
+      save(); render();
+    },
+    groupRemove: (el) => {
+      const g = data.groups.find((x) => x.id === el.dataset.id);
+      if (!confirm(`Gruppe „${g.name}“ löschen? Ihre Sachen wandern nach „Sonstiges“.`)) return;
+      data.groups = data.groups.filter((x) => x !== g);
+      [...data.own, ...data.trips.flatMap((t) => t.items)].forEach((i) => { if (i.cat === g.id) i.cat = 'sonst'; });
+      save(); render();
+    },
     edit: () => { draft = newDraft(current()); go({ page: 'form', id: view.id }); },
     cancel: () => { const t = data.trips.find((x) => x.id === draft.id); draft = null; t ? openTrip(t) : go({ page: 'home' }); },
     chip: (el) => {
@@ -356,10 +420,12 @@
       i.left = !i.left; i.back = false;
       save(); render();
     },
-    qty: (el) => {
-      const i = current().items.find((x) => x.id === el.dataset.id);
-      const n = parseInt(prompt(`Wie viele: ${i.name}?`, i.qty), 10);
-      if (n >= 1 && n <= 99) { i.qty = n; save(); render(); }
+    item: (el) => { view.item = el.dataset.id; render(); },
+    closeItem: () => { view.item = null; render(); },
+    step: (el) => {
+      const i = current().items.find((x) => x.id === view.item);
+      i.qty = Math.min(99, Math.max(1, i.qty + Number(el.dataset.by)));
+      save(); render();
     },
     remove: (el) => {
       const t = current();
@@ -425,15 +491,19 @@
     const str = (s) => String(s == null ? '' : s).slice(0, 200);
     const date = (s) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Error('Datum'); return s; };
     const keys = (a, o) => (Array.isArray(a) ? a : []).filter((k) => Object.hasOwn(o, k));
+    const groups = (d.groups || []).filter((g) => /^g[a-z0-9]+$/.test(g.id)).map((g) => ({ id: g.id, name: str(g.name).slice(0, 40) }));
+    const known = [...Object.keys(L.CATS), ...groups.map((g) => g.id)];
+    const group = (c) => c === 'schuhe' ? 'kleidung' : known.includes(c) ? c : 'sonst';
     return {
-      own: (d.own || []).map((o) => ({ name: str(o.name), cat: Object.hasOwn(L.CATS, o.cat) ? o.cat : 'sonst' })),
+      groups, order: (d.order || []).filter((k) => known.includes(k)),
+      own: (d.own || []).map((o) => ({ name: str(o.name), cat: group(o.cat) })),
       trips: d.trips.map((t) => ({
         id: uid(), place: str(t.place), from: date(t.from), to: date(t.to),
         geo: t.geo ? { name: str(t.geo.name), region: str(t.geo.region), lat: Number(t.geo.lat), lon: Number(t.geo.lon) } : null,
         types: keys(t.types, L.TYPES), extras: keys(t.extras, L.EXTRAS), travel: Object.hasOwn(L.TRAVEL, t.travel) ? t.travel : 'auto',
         weather: null, removed: (t.removed || []).map(str),
         items: t.items.map((i) => {
-          const cat = Object.hasOwn(L.CATS, i.cat) ? i.cat : 'sonst';
+          const cat = group(i.cat);
           return { id: uid(), name: str(i.name), cat, icon: L.iconFor(str(i.name), cat), qty: Math.min(99, Math.max(1, parseInt(i.qty, 10) || 1)), packed: !!i.packed, back: !!i.back, left: !!i.left };
         })
       }))
@@ -453,7 +523,34 @@
     }
   });
   app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'place') { e.preventDefault(); showPlaces(); } });
+  // Gruppen mit dem Finger ziehen: die Nachbarn rücken um die gezogene Zeile herum
+  app.addEventListener('pointerdown', (e) => {
+    const handle = e.target.closest('.handle');
+    if (!handle) return;
+    e.preventDefault();
+    const row = handle.parentNode;
+    const mid = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+    const moveTo = (ev) => {
+      while (row.previousElementSibling && ev.clientY < mid(row.previousElementSibling)) row.after(row.previousElementSibling);
+      while (row.nextElementSibling && ev.clientY > mid(row.nextElementSibling)) row.before(row.nextElementSibling);
+    };
+    const end = () => {
+      removeEventListener('pointermove', moveTo);
+      removeEventListener('pointerup', end);
+      removeEventListener('pointercancel', end);
+      data.order = [...row.parentNode.children].map((li) => li.dataset.groupId);
+      save(); render();
+    };
+    row.classList.add('dragging');
+    addEventListener('pointermove', moveTo);
+    addEventListener('pointerup', end);
+    addEventListener('pointercancel', end);
+  });
   app.addEventListener('change', async (e) => {
+    if (e.target.id === 'itemCat') {
+      current().items.find((x) => x.id === view.item).cat = e.target.value;
+      save(); render();
+    }
     if (e.target.dataset.pending !== undefined) {
       const p = pending[e.target.dataset.pending];
       p.cat = e.target.value;

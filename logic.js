@@ -2,21 +2,23 @@
 (() => {
   'use strict';
 
+  // Reihenfolge hier = Standard-Reihenfolge der Gruppen
   const CATS = {
-    foto: ['📷', 'Kamera & Video'],
     doku: ['🪪', 'Dokumente & Geld'],
-    tech: ['🔌', 'Technik'],
-    kleidung: ['👕', 'Kleidung'],
-    schuhe: ['👟', 'Schuhe'],
-    bad: ['🧴', 'Bad & Gesundheit'],
-    sport: ['🏄', 'Sport & Aktivität'],
+    kleidung: ['👕', 'Anziehsachen'],
+    bad: ['🧴', 'Hygiene & Gesundheit'],
+    tech: ['🔌', 'Elektronik'],
+    foto: ['📷', 'Kamera'],
+    angeln: ['🎣', 'Angelzeug'],
+    sport: ['🏄', 'Sport'],
+    camping: ['⛺', 'Camping & Outdoor'],
     sonst: ['🎒', 'Sonstiges']
   };
 
   const TYPES = {
     relax: '🏖️ Relaxen', hotel: '🏨 Hotel', stadt: '🏙️ Städtetrip', aktiv: '🥾 Aktiv & Wandern',
     wasser: '🤿 Wasser', surf: '🏄 Surfen', rad: '🚴 Radfahren', klettern: '🧗 Klettern',
-    ski: '⛷️ Ski & Snowboard', camping: '⛺ Camping', kreuzfahrt: '🛳️ Kreuzfahrt',
+    ski: '⛷️ Ski & Snowboard', angeln: '🎣 Angeln', camping: '⛺ Camping', kreuzfahrt: '🛳️ Kreuzfahrt',
     roadtrip: '🚐 Roadtrip', festival: '🎪 Festival', business: '💼 Beruflich'
   };
 
@@ -34,26 +36,26 @@
   const BASE = set({
     doku: ['🪪 Ausweis', '💳 Bankkarte', '💶 Bargeld', '🏥 Krankenkassenkarte', '🔑 Schlüssel'],
     tech: ['📱 Handy', '🔌 Ladekabel', '🔋 Powerbank', '🎧 Kopfhörer'],
-    kleidung: ['🩲 Unterhosen*1', '🧦 Socken*1', '👕 T-Shirts*1.5', '👖 Hosen*4', '🧥 Pullover*5', '😴 Schlafsachen', '🧺 Wäschebeutel'],
-    schuhe: ['👟 Bequeme Schuhe'],
+    kleidung: ['🩲 Unterhosen*1', '🧦 Socken*1', '👕 T-Shirts*1.5', '👖 Hosen*4', '🧥 Pullover*5', '😴 Schlafsachen', '🧺 Wäschebeutel', '👟 Bequeme Schuhe'],
     bad: ['🪥 Zahnbürste', '🦷 Zahnpasta', '🧴 Duschgel & Shampoo', '🌸 Deo', '💊 Medikamente', '🩹 Pflaster']
   });
 
   const BY_TYPE = {
-    relax: set({ kleidung: ['🩳 Badesachen', '🩳 Kurze Hose'], schuhe: ['🩴 Badelatschen'], sonst: ['🏖️ Strandtuch', '📚 Buch', '🕶️ Sonnenbrille'] }),
+    relax: set({ kleidung: ['🩳 Badesachen', '🩳 Kurze Hose', '🩴 Badelatschen'], sonst: ['🏖️ Strandtuch', '📚 Buch', '🕶️ Sonnenbrille'] }),
     hotel: set({ kleidung: ['👔 Schickes Outfit'], sonst: ['📄 Buchungsbestätigung'] }),
-    stadt: set({ sonst: ['🎒 Tagesrucksack', '💧 Trinkflasche'], schuhe: ['👟 Eingelaufene Laufschuhe'] }),
-    aktiv: set({ schuhe: ['🥾 Wanderschuhe'], kleidung: ['🧦 Wandersocken*3', '👚 Funktionsshirts*3'], sonst: ['🎒 Tagesrucksack', '💧 Trinkflasche'], sport: ['🗺️ Karte oder Offline-Navigation', '🔦 Stirnlampe'] }),
+    stadt: set({ sonst: ['🎒 Tagesrucksack', '💧 Trinkflasche'], kleidung: ['👟 Eingelaufene Laufschuhe'] }),
+    aktiv: set({ kleidung: ['🥾 Wanderschuhe', '🧦 Wandersocken*3', '👚 Funktionsshirts*3'], sonst: ['🎒 Tagesrucksack', '💧 Trinkflasche'], sport: ['🗺️ Karte oder Offline-Navigation', '🔦 Stirnlampe'] }),
     wasser: set({ kleidung: ['🩳 Badesachen'], sport: ['🤿 Schnorchel & Maske', '👝 Wasserdichter Beutel'], sonst: ['🏖️ Mikrofaser-Handtuch'] }),
     surf: set({ sport: ['🏄 Surfbrett', '🤿 Neoprenanzug', '🧴 Surfwachs', '🔗 Leash', '🔧 Finnen & Schlüssel'], kleidung: ['🩳 Badesachen', '👕 Lycra-Shirt'], sonst: ['🏖️ Poncho-Handtuch'] }),
     rad: set({ sport: ['🚲 Fahrrad', '⛑️ Fahrradhelm', '🧤 Radhandschuhe', '🔧 Flickzeug & Multitool', '💨 Luftpumpe', '🛞 Ersatzschlauch', '💡 Fahrradlicht', '🔒 Schloss'], kleidung: ['🩳 Radhosen*3', '👕 Radtrikots*3'], sonst: ['💧 Trinkflasche'] }),
     klettern: set({ sport: ['🧗 Klettergurt', '👟 Kletterschuhe', '⛑️ Kletterhelm', '🪢 Seil', '🔗 Karabiner & Sicherung', '🤍 Chalkbag'] }),
     ski: set({ sport: ['🎿 Ski oder Snowboard', '🥾 Skischuhe', '⛑️ Skihelm', '🥽 Skibrille', '🎫 Skipass'], kleidung: ['🧥 Skijacke', '👖 Skihose', '🩳 Skiunterwäsche*3', '🧦 Skisocken*3', '🧤 Handschuhe', '🧣 Schal oder Schlauchtuch'] }),
-    camping: set({ sport: ['⛺ Zelt', '🛌 Schlafsack', '🛏️ Isomatte', '🔥 Kocher & Gas', '🍳 Topf & Besteck', '🔪 Taschenmesser', '🔦 Stirnlampe', '🧨 Feuerzeug'], sonst: ['🗑️ Müllbeutel', '🧻 Toilettenpapier'] }),
+    angeln: set({ angeln: ['🎣 Angelruten', '🧵 Rollen & Schnur', '🪝 Haken & Köder', '🧰 Angelkoffer', '🥅 Kescher', '🔪 Anglermesser & Zange', '🪑 Angelstuhl'], doku: ['🪪 Angelschein & Erlaubniskarte'], kleidung: ['🥾 Gummistiefel'] }),
+    camping: set({ camping: ['⛺ Zelt', '🛌 Schlafsack', '🛏️ Isomatte', '🔥 Kocher & Gas', '🍳 Topf & Besteck', '🔪 Taschenmesser', '🔦 Stirnlampe', '🧨 Feuerzeug'], sonst: ['🗑️ Müllbeutel', '🧻 Toilettenpapier'] }),
     kreuzfahrt: set({ doku: ['🎫 Schiffstickets'], kleidung: ['🤵 Abendgarderobe', '🩳 Badesachen'], bad: ['💊 Mittel gegen Seekrankheit'] }),
     roadtrip: set({ doku: ['🚘 Führerschein', '📄 Fahrzeugschein'], tech: ['🔌 Auto-Ladegerät', '📱 Handyhalterung'], sonst: ['🍫 Snacks', '💧 Trinkflasche'] }),
-    festival: set({ doku: ['🎫 Ticket'], sport: ['⛺ Zelt', '🛌 Schlafsack', '🛏️ Isomatte'], bad: ['👂 Ohrstöpsel', '🧻 Feuchttücher'], sonst: ['🌂 Regencape'] }),
-    business: set({ kleidung: ['👔 Hemden*1.5', '🤵 Anzug oder Blazer'], schuhe: ['👞 Schicke Schuhe'], tech: ['💻 Laptop', '🔌 Laptop-Ladegerät'], sonst: ['📓 Unterlagen'] })
+    festival: set({ doku: ['🎫 Ticket'], camping: ['⛺ Zelt', '🛌 Schlafsack', '🛏️ Isomatte'], bad: ['👂 Ohrstöpsel', '🧻 Feuchttücher'], sonst: ['🌂 Regencape'] }),
+    business: set({ kleidung: ['👔 Hemden*1.5', '🤵 Anzug oder Blazer', '👞 Schicke Schuhe'], tech: ['💻 Laptop', '🔌 Laptop-Ladegerät'], sonst: ['📓 Unterlagen'] })
   };
 
   const BY_EXTRA = {
@@ -74,7 +76,7 @@
   const WEATHER = {
     heiss: set({ bad: ['🧴 Sonnencreme', '🦟 Mückenschutz'], kleidung: ['🩳 Kurze Hose', '🧢 Cap oder Sonnenhut'], sonst: ['🕶️ Sonnenbrille', '💧 Trinkflasche'] }),
     mild: set({ kleidung: ['🧥 Leichte Jacke'] }),
-    kalt: set({ kleidung: ['🧥 Winterjacke', '🧣 Schal', '🧤 Handschuhe', '🧶 Mütze', '🩳 Lange Unterwäsche*3'], schuhe: ['🥾 Warme Schuhe'], bad: ['💄 Lippenpflege'] }),
+    kalt: set({ kleidung: ['🧥 Winterjacke', '🧣 Schal', '🧤 Handschuhe', '🧶 Mütze', '🩳 Lange Unterwäsche*3', '🥾 Warme Schuhe'], bad: ['💄 Lippenpflege'] }),
     regen: set({ kleidung: ['🧥 Regenjacke'], sonst: ['☂️ Regenschirm'] })
   };
 
@@ -118,6 +120,9 @@
     return lists.flat().filter((i) => !seen.has(norm(i.name)) && seen.add(norm(i.name)))
       .map((i) => ({ icon: i.icon, name: i.name, cat: i.cat, qty: qtyFor(i.per, days) }));
   };
+
+  // Gespeicherte Gruppen-Reihenfolge auf die vorhandenen Gruppen anwenden; Neues kommt ans Ende
+  const sortGroups = (order, ids) => [...new Set([...(order || []).filter((k) => ids.includes(k)), ...ids])];
 
   const iconFor = (name, cat) => (KNOWN.get(norm(name)) || {}).icon || (CATS[cat] || CATS.sonst)[0];
   const catFor = (name) => (KNOWN.get(norm(name)) || {}).cat || 'sonst';
@@ -184,11 +189,11 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Vergissmeinnicht//DE', 'BEGIN:VEVENT',
       `UID:${trip.id}@vergissmeinnicht`, `DTSTAMP:${day}T000000Z`, `DTSTART:${day}T200000`, 'DURATION:PT30M',
       `SUMMARY:${icsText('Vergissmeinnicht: Rückreise-Check ' + trip.place)}`,
-      `DESCRIPTION:${icsText('Alles wieder einpacken und abhaken. Kamerazeug zuerst!')}`,
+      `DESCRIPTION:${icsText('Alles wieder einpacken und abhaken.')}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:Rückreise-Check', 'END:VALARM',
       'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   };
 
-  const Logic = { CATS, TYPES, EXTRAS, TRAVEL, suggest, parseDictation, summarize, iconFor, catFor, tripDays, addDays, ics };
+  const Logic = { CATS, TYPES, EXTRAS, TRAVEL, suggest, parseDictation, summarize, sortGroups, iconFor, catFor, tripDays, addDays, ics };
   globalThis.Logic = Logic;
 })();
