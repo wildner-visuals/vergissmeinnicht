@@ -219,6 +219,7 @@
             <select data-pending="${n}" aria-label="Kategorie" style="width:150px">${catOptions(p.cat)}</select><button class="side" data-act="drop" data-n="${n}" aria-label="Verwerfen">✕</button></li>`).join('')}</ul>
             <button class="btn" data-act="addPending">${pending.length} hinzufügen</button></div>` : ''}
         </div>
+        <button class="btn ghost" data-act="teilen">📤 Liste als Text teilen</button>
         <button class="btn ghost" data-act="calendar">⏰ Erinnerung für den letzten Abend in den Kalender</button>
         <button class="btn ghost" data-act="edit">✏️ Reise ändern</button>
         <button class="btn danger" data-act="delete">Reise löschen</button>`;
@@ -466,6 +467,13 @@
     calendar: () => {
       const t = current();
       giveFile('rueckreise-check.ics', 'text/calendar', L.ics(t));
+    },
+    // Packliste als Textdatei (Teilen-Dialog auf dem iPhone, sonst Download)
+    teilen: () => {
+      const t = current();
+      const zeilen = t.items.map((i) => `${i.packed ? '[x]' : '[ ]'} ${i.qty > 1 ? i.qty + ' × ' : ''}${i.name}`);
+      const kopf = `Packliste: ${t.place} (${fmt(t.from)} – ${fmt(t.to)})`;
+      giveFile(`packliste-${t.place.replace(/[^\p{L}\p{N}]+/gu, '-')}.txt`, 'text/plain', [kopf, '', ...zeilen].join('\n'));
     },
     delete: () => {
       const t = current();

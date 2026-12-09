@@ -1,11 +1,10 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-11-28-push-nein';
+  const NEWS_ID = '2026-12-09-teilen';
   const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
-    ['Weniger Rauschen:', 'Sagst du Nein zu den Erinnerungen, verschwindet der Knopf unten links und bleibt weg. Ein Schalter, kein Dauer-Banner.'],
-    ['Neu gefragt:', 'Wer schon Nein gesagt hat, bekommt bei Bedarf einmal ein kurzes Pop-up. Die Entscheidung bleibt immer bei dir.'],
+    ['Liste teilen:', 'In jeder Reise gibt es „Liste als Text teilen“. Die Packliste mit Häkchen geht als Textdatei an Nachricht, Notizen oder Mail.'],
   ];
   const KEY = 'vergissmeinnicht.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }
