@@ -81,3 +81,7 @@ ul { list-style: none; }
 #toast { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 16px); max-width: 528px; margin: 0 auto; background: var(--fg); color: var(--bg); border-radius: 14px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; z-index: 20; }
 #toast span { flex: 1; } #toast button { font-weight: 800; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Feinschliff: sichtbarer Fokus für Tastatur, ruhige Bewegung bei reduzierter Bewegung */
+:focus-visible{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
