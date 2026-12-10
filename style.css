@@ -114,3 +114,17 @@ ul { list-style: none; }
 .leer span { display: block; font-size: 2.4rem; margin-bottom: 6px; }
 .leer b { display: block; margin-bottom: 4px; }
 main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+
+/* Durchgang 2: Knopf „Erinnerungen aufs Handy“ sitzt im Seiteninhalt statt schwebend (pushplatz.js) */
+.push-platz:empty{display:none}
+.push-platz{display:flex;justify-content:center;margin:20px 0 4px}
+.push-platz [data-push-knopf]{position:static!important;min-height:44px;padding:10px 18px!important;box-shadow:none!important}
+
+/* Durchgang 2: Countdown-Etikett im Titel und auf den Reisekarten */
+.trip-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.trip-kopf b, .trip-kopf h1 { min-width: 0; }
+.countdown { flex: none; padding: 4px 10px; border-radius: 99px; background: var(--yellow); color: #17213a; font-size: .78rem; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.countdown.jetzt { background: var(--green); color: #fff; }
+.countdown.vorbei { background: var(--soft); color: var(--muted); }
+.card.muted .link { display: block; padding-top: 8px; }
+main { padding-top: calc(env(safe-area-inset-top) + 52px); }

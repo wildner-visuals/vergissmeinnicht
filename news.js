@@ -1,13 +1,12 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-09-feinschliff';
+  const NEWS_ID = '2026-12-10-countdown';
   const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
-    ['Abhaken mit Gefühl:', 'Das Häkchen springt beim Packen, und „Alles gepackt“ feiert kurz mit.'],
-    ['Weicher:', 'Seiten gleiten gestaffelt herein, das Bearbeiten-Fenster schließt per Tippen daneben oder Esc.'],
-    ['Bedienung:', 'Größere Tippflächen (mind. 44 px), Enter legt eine eigene Gruppe an.'],
-    ['Dunkelmodus:', 'Hinweise und Knöpfe der gemeinsamen Bausteine sind jetzt auch nachts gut lesbar.'],
+    ['Countdown:', 'Jede Reise zeigt oben und in der Übersicht „in 5 Tagen“, „morgen“, „unterwegs“ oder „vorbei“.'],
+    ['Platz frei:', '„Erinnerungen aufs Handy“ schwebt nicht mehr über dem Inhalt, er steht unten auf der Startseite.'],
+    ['Kein Ort gefunden?', 'Direkt über „Ort festlegen“ nachholen, damit das Wetter kommt.'],
   ];
   const KEY = 'vergissmeinnicht.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }

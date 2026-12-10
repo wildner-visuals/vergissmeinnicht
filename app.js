@@ -116,6 +116,13 @@
     return { done: taken.length, all: t.items.length, text: `${taken.length} von ${t.items.length} gepackt` };
   };
 
+  // Kleines Etikett: wie lange noch bis zur Abreise
+  const countdown = (t) => {
+    const n = Math.round((new Date(t.from + 'T12:00') - new Date(today() + 'T12:00')) / 864e5);
+    if (t.to < today()) return '<span class="countdown vorbei">vorbei</span>';
+    if (n <= 0) return '<span class="countdown jetzt">unterwegs</span>';
+    return `<span class="countdown">${n === 1 ? 'morgen' : 'in ' + n + ' Tagen'}</span>`;
+  };
   const chips = (group, options, selected) => `<div class="chips">${Object.entries(options).map(([k, v]) =>
     `<button type="button" class="chip" data-act="chip" data-group="${group}" data-key="${k}" aria-pressed="${selected.includes(k)}">${v}</button>`).join('')}</div>`;
 
@@ -137,13 +144,14 @@
         <button class="btn" data-act="new">＋ Neue Reise</button>
         ${list.length ? '<h2>Meine Reisen</h2>' : '<div class="card leer"><span aria-hidden="true">🧭</span><b>Noch keine Reise geplant</b><p class="muted small">Tipp oben auf „Neue Reise“: Ziel und Zeitraum rein, dann schlägt dir die App eine Packliste nach Wetter und Urlaubsart vor.</p></div>'}
         ${list.map((t) => { const s = status(t); return `<button class="card trip" data-act="open" data-id="${t.id}">
-          <b>📍 ${esc(t.place)}</b><span class="muted small">${fmt(t.from)} – ${fmt(t.to)}${t.to < today() ? ' · vorbei' : ''} · ${s.text}</span>
+          <span class="trip-kopf"><b>📍 ${esc(t.place)}</b>${countdown(t)}</span><span class="muted small">${fmt(t.from)} – ${fmt(t.to)} · ${s.text}</span>
           <div class="bar"><i style="width:${s.all ? s.done / s.all * 100 : 0}%"></i></div></button>`; }).join('')}
         <button class="btn ghost" data-act="own">⭐ Meine Stammsachen (${data.own.length})</button>
         <button class="btn ghost" data-act="groups">↕️ Gruppen ordnen</button>
         <h2>Sicherung</h2>
         <div class="row"><button class="btn ghost" data-act="export">Exportieren</button><label class="btn ghost" style="margin:12px 0 0">Importieren<input type="file" accept="application/json,.json" id="import" hidden></label></div>
-        <p class="muted small" style="margin-top:14px">Deine Listen bleiben auf diesem Gerät. Für das Wetter gehen nur Ort und Zeitraum an Open-Meteo.</p>`;
+        <p class="muted small" style="margin-top:14px">Deine Listen bleiben auf diesem Gerät. Für das Wetter gehen nur Ort und Zeitraum an Open-Meteo.</p>
+        <div class="push-platz" data-push-platz></div>`;
     },
 
     form() {
@@ -170,7 +178,7 @@
       const weather = w ? `<div class="card"><b>🌡️ ${w.tmin}° bis ${w.tmax}°${w.snow ? ' · Schnee' : ''} · ${w.rainDays} von ${w.total} Tagen Regen</b>
           <p class="muted small">${w.kind === 'forecast' ? 'Vorhersage vom ' + fmt(w.fetched) : 'Typisches Wetter: Schnitt derselben Tage aus den letzten 3 Jahren'}</p>
           ${w.days.length ? `<div class="forecast">${w.days.map((d) => `<div>${fmt(d.date, { weekday: 'short' })}<span>${symbol(d.code)}</span>${Math.round(d.max)}°</div>`).join('')}</div>` : ''}</div>`
-        : `<div class="card muted small">${t.geo ? 'Wetter noch nicht geladen (Netz nötig).' : 'Kein Ort ausgewählt, daher kein Wetter. Über „Reise ändern“ nachholen.'}</div>`;
+        : `<div class="card muted small">${t.geo ? 'Wetter noch nicht geladen (Netz nötig).' : 'Kein Ort gefunden, daher kein Wetter.'}${t.geo ? '' : '<button class="link" data-act="edit">📍 Ort festlegen →</button>'}</div>`;
       const remind = !back && today() >= L.addDays(t.to, -1) && today() <= t.to;
 
       const render1 = (i) => {
@@ -195,7 +203,7 @@
       const edit = t.items.find((i) => i.id === view.item);
 
       return `<button class="back" data-act="home">‹ Alle Reisen</button>
-        <header class="hero">${HERO}<div><h1>${esc(t.place)}</h1><p>${fmt(t.from)} – ${fmt(t.to)} · ${L.tripDays(t.from, t.to)} Tage</p></div></header>
+        <header class="hero">${HERO}<div><div class="trip-kopf"><h1>${esc(t.place)}</h1>${countdown(t)}</div><p>${fmt(t.from)} – ${fmt(t.to)} · ${L.tripDays(t.from, t.to)} Tage</p></div></header>
         ${remind ? '<button class="banner btn" data-act="phase" data-phase="back" style="background:var(--yellow);color:#17213a">🌙 Letzte Nacht? Jetzt gegenchecken, ob alles wieder dabei ist.</button>' : ''}
         ${weather}
         <div class="seg"><button data-act="phase" data-phase="pack" aria-pressed="${!back}">🧳 Packen</button><button data-act="phase" data-phase="back" aria-pressed="${back}">🏠 Rückreise</button></div>
