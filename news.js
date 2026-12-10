@@ -1,10 +1,13 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-09-teilen';
+  const NEWS_ID = '2026-12-09-feinschliff';
   const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
-    ['Liste teilen:', 'In jeder Reise gibt es „Liste als Text teilen“. Die Packliste mit Häkchen geht als Textdatei an Nachricht, Notizen oder Mail.'],
+    ['Abhaken mit Gefühl:', 'Das Häkchen springt beim Packen, und „Alles gepackt“ feiert kurz mit.'],
+    ['Weicher:', 'Seiten gleiten gestaffelt herein, das Bearbeiten-Fenster schließt per Tippen daneben oder Esc.'],
+    ['Bedienung:', 'Größere Tippflächen (mind. 44 px), Enter legt eine eigene Gruppe an.'],
+    ['Dunkelmodus:', 'Hinweise und Knöpfe der gemeinsamen Bausteine sind jetzt auch nachts gut lesbar.'],
   ];
   const KEY = 'vergissmeinnicht.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }

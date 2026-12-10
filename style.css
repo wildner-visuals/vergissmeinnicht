@@ -1,7 +1,7 @@
 /* Reise-Abenteuer: tagsüber Landkarte, nachts Lagerplatz */
-:root { --bg: #f3ead8; --surface: #fffaf0; --fg: #2c2416; --muted: #6f6149; --line: #d9c7a0; --blue: #2f5d47; --soft: #ecdfc2; --yellow: #ffcc33; --green: #2f7d4f; --greensoft: #dcebcf; --red: #b3382c; --accent: #b4531a; }
+:root { --bg: #f3ead8; --surface: #fffaf0; --fg: #2c2416; --muted: #6f6149; --line: #d9c7a0; --blue: #2f5d47; --soft: #ecdfc2; --yellow: #ffcc33; --green: #2f7d4f; --greensoft: #dcebcf; --red: #b3382c; --accent: #b4531a; --ink: #2c2416; --accent-ink: #fff; --accent-t: #fff; --ease: cubic-bezier(.2,.8,.3,1); }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #101916; --surface: #1a2621; --fg: #f3ecd9; --muted: #a9b29c; --line: #354a3e; --blue: #94cfa2; --soft: #24352d; --green: #6fd196; --greensoft: #1e3b2a; --red: #ff8a7a; --accent: #ff9d57; }
+  :root { --bg: #101916; --surface: #1a2621; --fg: #f3ecd9; --muted: #a9b29c; --line: #354a3e; --blue: #94cfa2; --soft: #24352d; --green: #6fd196; --greensoft: #1e3b2a; --red: #ff8a7a; --accent: #ff9d57; --ink: #f3ecd9; --accent-ink: #101916; --accent-t: #101916; }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -85,3 +85,32 @@ ul { list-style: none; }
 /* Feinschliff: sichtbarer Fokus für Tastatur, ruhige Bewegung bei reduzierter Bewegung */
 :focus-visible{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Feinschliff 9. Dezember 2026: Bewegung, Rückmeldung, Tippflächen */
+.btn, .chip, .tile, .tick, .side, .back, .link, .seg button, .trip { transition: transform .15s var(--ease), background-color .2s var(--ease), border-color .2s, opacity .2s; }
+.btn:active, .chip:active, .tile:active, .side:active, .seg button:active, .trip:active { transform: scale(.96); }
+.tick:active .box { transform: scale(.85); }
+.back:active, .link:active { opacity: .6; }
+.box { transition: transform .15s var(--ease), background-color .2s, border-color .2s; }
+.side { min-width: 44px; min-height: 44px; }
+.chip { min-height: 44px; }
+.back, .link { min-height: 44px; }
+.handle { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.rein > * { animation: rein .3s var(--ease) both; }
+.rein > :nth-child(2) { animation-delay: .04s; } .rein > :nth-child(3) { animation-delay: .08s; }
+.rein > :nth-child(4) { animation-delay: .12s; } .rein > :nth-child(n+5) { animation-delay: .16s; }
+@keyframes rein { from { opacity: 0; transform: translateY(10px); } }
+.tick.hit .box, .tile.hit { animation: hit .45s var(--ease); }
+@keyframes hit { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.done-all.feier { animation: feier .7s var(--ease); }
+@keyframes feier { 0% { transform: scale(.96); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 55%, transparent); } 50% { transform: scale(1.02); } 100% { transform: scale(1); box-shadow: 0 0 0 18px transparent; } }
+.overlay { animation: fade .2s var(--ease); }
+.overlay .sheet { animation: hoch .28s var(--ease); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes hoch { from { transform: translateY(40px); opacity: 0; } }
+.sheet::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: -10px auto 14px; }
+#toast:not([hidden]) { animation: hoch .25s var(--ease); }
+.leer { text-align: center; padding: 22px 16px; }
+.leer span { display: block; font-size: 2.4rem; margin-bottom: 6px; }
+.leer b { display: block; margin-bottom: 4px; }
+main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }

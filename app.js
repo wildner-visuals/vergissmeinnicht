@@ -135,7 +135,7 @@
       const list = [...data.trips].sort((a, b) => (a.to < today()) - (b.to < today()) || a.from.localeCompare(b.from));
       return `<header class="hero">${HERO}<div><h1>Vergissmeinnicht</h1><p>Auf ins Abenteuer. Alles wieder mit heim.</p></div></header>
         <button class="btn" data-act="new">＋ Neue Reise</button>
-        ${list.length ? '<h2>Meine Reisen</h2>' : ''}
+        ${list.length ? '<h2>Meine Reisen</h2>' : '<div class="card leer"><span aria-hidden="true">🧭</span><b>Noch keine Reise geplant</b><p class="muted small">Tipp oben auf „Neue Reise“: Ziel und Zeitraum rein, dann schlägt dir die App eine Packliste nach Wetter und Urlaubsart vor.</p></div>'}
         ${list.map((t) => { const s = status(t); return `<button class="card trip" data-act="open" data-id="${t.id}">
           <b>📍 ${esc(t.place)}</b><span class="muted small">${fmt(t.from)} – ${fmt(t.to)}${t.to < today() ? ' · vorbei' : ''} · ${s.text}</span>
           <div class="bar"><i style="width:${s.all ? s.done / s.all * 100 : 0}%"></i></div></button>`; }).join('')}
@@ -249,8 +249,25 @@
     }
   };
 
-  const render = () => { app.innerHTML = pages[view.page](); };
-  const go = (v) => { stopMic(); pending = []; dictText = ''; view = v; render(); window.scrollTo(0, 0); };
+  // Zeichnen; „Alles gepackt“ bekommt beim ersten Erreichen eine kleine Feier
+  let warFertig = null;
+  const render = () => {
+    app.innerHTML = pages[view.page]();
+    const fertig = view.page === 'trip' && !!app.querySelector('.done-all');
+    const key = view.page === 'trip' ? view.id + view.phase : null;
+    if (fertig && warFertig && warFertig.key === key && !warFertig.fertig) {
+      app.querySelector('.done-all').classList.add('feier');
+      if (navigator.vibrate) navigator.vibrate([12, 40, 18]);
+    }
+    warFertig = { key, fertig };
+  };
+  // Seitenwechsel: Inhalt gleitet gestaffelt herein (nur beim Wechsel, nicht bei jedem Abhaken)
+  let reinTimer;
+  const go = (v) => {
+    stopMic(); pending = []; dictText = ''; view = v; render(); window.scrollTo(0, 0);
+    app.classList.remove('rein'); void app.offsetWidth; app.classList.add('rein');
+    clearTimeout(reinTimer); reinTimer = setTimeout(() => app.classList.remove('rein'), 600);
+  };
   const openTrip = (t) => {
     const back = today() >= L.addDays(t.to, -1) && today() <= L.addDays(t.to, 1) && t.items.some((i) => i.packed) && today() > t.from;
     go({ page: 'trip', id: t.id, phase: back ? 'back' : 'pack', mode: 'list' });
@@ -415,6 +432,8 @@
       if (view.phase === 'back') { i.back = !i.back; i.left = false; }
       else { i.packed = !i.packed; if (!i.packed) i.back = i.left = false; }
       save(); render();
+      const neu = app.querySelector(`[data-act="tick"][data-id="${i.id}"]`);
+      if (neu && neu.getAttribute('aria-pressed') === 'true') { neu.classList.add('hit'); if (navigator.vibrate) navigator.vibrate(10); }
     },
     left: (el) => {
       const i = current().items.find((x) => x.id === el.dataset.id);
@@ -530,7 +549,13 @@
       if (e.target.value && to.value < e.target.value) to.value = L.addDays(e.target.value, 7);
     }
   });
-  app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'place') { e.preventDefault(); showPlaces(); } });
+  app.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.id === 'place') { e.preventDefault(); showPlaces(); }
+    if (e.key === 'Enter' && e.target.id === 'groupName') { e.preventDefault(); actions.groupAdd(); }
+  });
+  // Bearbeiten-Fenster: Tippen daneben oder Esc schließt
+  app.addEventListener('click', (e) => { if (e.target.classList && e.target.classList.contains('overlay') && view.item) actions.closeItem(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && view.item) actions.closeItem(); });
   // Gruppen mit dem Finger ziehen: die Nachbarn rücken um die gezogene Zeile herum
   app.addEventListener('pointerdown', (e) => {
     const handle = e.target.closest('.handle');
