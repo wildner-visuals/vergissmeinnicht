@@ -260,7 +260,10 @@
   // Zeichnen; „Alles gepackt“ bekommt beim ersten Erreichen eine kleine Feier
   let warFertig = null;
   const render = () => {
+    // Ein offenes Fenster bleibt beim Neuzeichnen stehen (z. B. bei +/−), ohne neu einzublenden
+    const offen = !!app.querySelector('.overlay');
     app.innerHTML = pages[view.page]();
+    if (offen) { const o = app.querySelector('.overlay'); if (o) o.classList.add('bleibt'); }
     const fertig = view.page === 'trip' && !!app.querySelector('.done-all');
     const key = view.page === 'trip' ? view.id + view.phase : null;
     if (fertig && warFertig && warFertig.key === key && !warFertig.fertig) {
