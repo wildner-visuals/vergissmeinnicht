@@ -1,9 +1,11 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-13-stepper';
+  const NEWS_ID = '2026-12-15-alltagslisten';
   const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
+    ['Alltagslisten:', 'Für Schule, Arbeit, Einkaufen, Tagesausflug oder Sport gibt es fertige Vorlagen. Die Listen bleiben gespeichert, du hakst nur ab, was bereitliegt.'],
+    ['Jahreszeit:', 'Jede Liste schlägt passend zur Jahreszeit Sachen vor, etwa Handcreme und Regenjacke im Herbst. Ein Tipp übernimmt sie.'],
     ['Ruhiger Bildschirm:', 'Beim Plus und Minus flackert der Bildschirm nicht mehr. Der Titel passt auf kleinen Handys in eine Zeile.'],
     ['Countdown:', 'Jede Reise zeigt oben und in der Übersicht „in 5 Tagen“, „morgen“, „unterwegs“ oder „vorbei“.'],
     ['Platz frei:', '„Erinnerungen aufs Handy“ schwebt nicht mehr über dem Inhalt, er steht unten auf der Startseite.'],

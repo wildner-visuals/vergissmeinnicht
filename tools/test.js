@@ -47,4 +47,15 @@ ok(L.suggest(trip({ types: Object.keys(L.TYPES) }), { tmax: 25, tmin: 0, rainDay
 ok(JSON.stringify(L.sortGroups(['c', 'weg', 'a'], ['a', 'b', 'c'])) === '["c","a","b"]', 'Gruppen-Reihenfolge');
 ok(!ics.includes('Kamera'), 'Kalender neutral');
 
+// Alltagslisten
+const pn = (k) => L.presetItems(k).map((i) => i.name);
+ok(['Portemonnaie', 'Kopfhörer', 'Powerbank', 'Ladekabel', 'iPad'].every((n) => pn('schule').includes(n)), 'Vorlage Schule');
+ok(pn('einkaufen').includes('Portemonnaie'), 'Vorlage Einkaufen');
+ok(Object.keys(L.LIST_PRESETS).every((k) => L.presetItems(k).every((i) => i.icon && i.name)), 'Vorlagen mit Symbol und Name');
+ok(L.seasonOf('2027-10-05') === 'herbst' && L.seasonOf('2027-12-24') === 'winter' && L.seasonOf('2027-02-10') === 'winter', 'Jahreszeit Herbst/Winter');
+ok(L.seasonOf('2027-04-01') === 'fruehling' && L.seasonOf('2027-07-01') === 'sommer' && L.seasonOf('2027-11-30') === 'herbst', 'Jahreszeit Rest');
+const herbst = L.seasonSuggestions('2027-10-05', []).map((i) => i.name);
+ok(herbst.includes('Handcreme') && herbst.includes('Regenjacke'), 'Herbst-Vorschläge');
+ok(!L.seasonSuggestions('2027-10-05', ['handcreme']).some((i) => i.name === 'Handcreme'), 'Herbst ohne Doppelte');
+
 print(fails ? fails + ' Fehler' : 'Alle Tests bestanden');

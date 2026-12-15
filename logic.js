@@ -194,6 +194,32 @@
       'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   };
 
-  const Logic = { CATS, TYPES, EXTRAS, TRAVEL, suggest, parseDictation, summarize, sortGroups, iconFor, catFor, tripDays, addDays, ics };
+  // Alltagslisten: fertige Vorlagen, dauerhaft gespeichert, unabhängig von Reisen
+  const LIST_PRESETS = {
+    schule: { name: 'Schule', icon: '🎒', items: ['👛 Portemonnaie', '🎧 Kopfhörer', '🔋 Powerbank', '🔌 Ladekabel', '📱 iPad', '✏️ Stifte & Federmappe', '📓 Hefte & Bücher', '🔑 Schlüssel'] },
+    arbeit: { name: 'Arbeit', icon: '💼', items: ['💻 Laptop', '🔌 Ladekabel', '👛 Portemonnaie', '🔑 Schlüssel', '🪪 Ausweis', '🎧 Kopfhörer', '🥪 Brotdose', '🔋 Powerbank'] },
+    einkaufen: { name: 'Einkaufen', icon: '🛍️', items: ['👛 Portemonnaie', '📱 Handy', '🛍️ Einkaufstasche', '📝 Einkaufszettel', '🔑 Schlüssel'] },
+    ausflug: { name: 'Tagesausflug', icon: '🧺', items: ['💧 Trinkflasche', '🧴 Sonnencreme', '🍎 Snacks', '🪪 Ausweis', '👛 Portemonnaie', '📱 Handy', '🔋 Powerbank', '🧥 Jacke', '🧻 Taschentücher'] },
+    sport: { name: 'Sport', icon: '🏃', items: ['👟 Sportschuhe', '👕 Sportkleidung', '🧦 Socken', '🧺 Handtuch', '🧴 Duschgel', '💧 Trinkflasche', '🎧 Kopfhörer', '🔑 Schlüssel'] }
+  };
+
+  // Jahreszeiten-Vorschläge: nur Vorschläge, die man mit einem Tipp übernimmt
+  const SEASONS = {
+    winter: { name: 'Winter', items: ['🧤 Handschuhe', '🧶 Mütze', '🧣 Schal', '💄 Lippenpflege', '🧴 Handcreme'] },
+    fruehling: { name: 'Frühling', items: ['🧥 Regenjacke', '☂️ Regenschirm', '🕶️ Sonnenbrille', '🤧 Taschentücher', '💊 Allergiemittel'] },
+    sommer: { name: 'Sommer', items: ['🧴 Sonnencreme', '🕶️ Sonnenbrille', '🧢 Cap oder Sonnenhut', '💧 Trinkflasche', '🦟 Mückenschutz'] },
+    herbst: { name: 'Herbst', items: ['🧴 Handcreme', '🧥 Regenjacke', '☂️ Regenschirm', '🧣 Schal', '🧤 Handschuhe'] }
+  };
+
+  const splitIcon = (s) => { const i = s.indexOf(' '); return { icon: s.slice(0, i), name: s.slice(i + 1) }; };
+  const presetItems = (key) => LIST_PRESETS[key].items.map(splitIcon);
+  // date: 'JJJJ-MM-TT'; Dez bis Feb ist Winter
+  const seasonOf = (date) => { const m = Number(date.slice(5, 7)); return m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'fruehling' : m <= 8 ? 'sommer' : 'herbst'; };
+  const seasonSuggestions = (date, have) => {
+    const names = new Set((have || []).map(norm));
+    return SEASONS[seasonOf(date)].items.map(splitIcon).filter((i) => !names.has(norm(i.name)));
+  };
+
+  const Logic = { CATS, TYPES, EXTRAS, TRAVEL, suggest, parseDictation, summarize, sortGroups, iconFor, catFor, tripDays, addDays, ics, LIST_PRESETS, SEASONS, presetItems, seasonOf, seasonSuggestions };
   globalThis.Logic = Logic;
 })();

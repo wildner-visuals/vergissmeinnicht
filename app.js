@@ -11,10 +11,10 @@
         const own = d.own || [];
         // "Schuhe" gehört seit Version 2 zu den Anziehsachen
         [...own, ...d.trips.flatMap((t) => t.items)].forEach((i) => { if (i.cat === 'schuhe') i.cat = 'kleidung'; });
-        return { trips: d.trips, own, groups: d.groups || [], order: d.order || [] };
+        return { trips: d.trips, own, groups: d.groups || [], order: d.order || [], lists: d.lists || [] };
       }
     } catch (e) { /* leerer Start */ }
-    return { trips: [], own: [], groups: [], order: [] };
+    return { trips: [], own: [], groups: [], order: [], lists: [] };
   };
   let data = load();
   let view = { page: 'home' };
@@ -35,6 +35,7 @@
   const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const fmt = (d, o) => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', o || { day: '2-digit', month: '2-digit', year: 'numeric' });
   const current = () => data.trips.find((t) => t.id === view.id);
+  const listOf = () => data.lists.find((l) => l.id === view.id);
   const newItem = (i, extra) => Object.assign({ id: uid(), name: i.name, cat: i.cat, icon: i.icon, qty: i.qty || 1, packed: false, back: false, left: false }, extra);
 
   let toastTimer;
@@ -147,6 +148,7 @@
           <span class="trip-kopf"><b>📍 ${esc(t.place)}</b>${countdown(t)}</span><span class="muted small">${fmt(t.from)} – ${fmt(t.to)} · ${s.text}</span>
           <div class="bar"><i style="width:${s.all ? s.done / s.all * 100 : 0}%"></i></div></button>`; }).join('')}
         <button class="btn ghost" data-act="own">⭐ Meine Stammsachen (${data.own.length})</button>
+        <button class="btn ghost" data-act="lists">🗂️ Alltagslisten (${data.lists.length})</button>
         <button class="btn ghost" data-act="groups">↕️ Gruppen ordnen</button>
         <h2>Sicherung</h2>
         <div class="row"><button class="btn ghost" data-act="export">Exportieren</button><label class="btn ghost" style="margin:12px 0 0">Importieren<input type="file" accept="application/json,.json" id="import" hidden></label></div>
@@ -254,6 +256,42 @@
         <label for="ownCat">Kategorie</label><select id="ownCat"><option value="">Automatisch</option>${catOptions('')}</select>
         <button class="btn" data-act="ownAdd">Hinzufügen</button>
         ${data.own.length ? `<h2>Gemerkt</h2><ul class="list">${data.own.map((o, n) => `<li class="item"><span class="tick"><span>${L.iconFor(o.name, o.cat)}</span><span class="name">${esc(o.name)}</span></span><button class="side" data-act="ownRemove" data-n="${n}" aria-label="${esc(o.name)} entfernen">✕</button></li>`).join('')}</ul>` : ''}`;
+    },
+
+    // Alltagslisten: Schule, Arbeit, Einkaufen … dauerhaft gespeichert, Abhaken setzt sich nur zurück
+    lists() {
+      return `<button class="back" data-act="home">‹ Zurück</button><h1>🗂️ Alltagslisten</h1>
+        <p class="muted">Sachen, die du immer wieder brauchst. Die Listen bleiben gespeichert, nur die Haken lassen sich zurücksetzen.</p>
+        ${data.lists.length ? `<ul class="list">${data.lists.map((l) => {
+          const n = l.items.filter((i) => i.done).length;
+          return `<li class="item"><button class="tick" data-act="openList" data-id="${l.id}"><span>${l.icon}</span><span class="grow name">${esc(l.name)}</span><span class="muted small">${n} von ${l.items.length}</span></button></li>`;
+        }).join('')}</ul>`
+          : '<div class="card leer"><span aria-hidden="true">🗂️</span><b>Noch keine Liste</b><p class="muted small">Nimm unten eine Vorlage oder lege eine eigene Liste an.</p></div>'}
+        <h2>Vorlagen</h2>
+        <div class="chips">${Object.entries(L.LIST_PRESETS).map(([k, p]) => `<button class="chip" data-act="preset" data-key="${k}">${p.icon} ${esc(p.name)}</button>`).join('')}</div>
+        <h2>Eigene Liste</h2>
+        <label for="listName">Name</label>
+        <div class="row"><input id="listName" class="grow" maxlength="40" placeholder="z. B. Hundesachen" autocomplete="off"><button class="btn fit" data-act="listAdd">Anlegen</button></div>`;
+    },
+
+    list() {
+      const l = listOf();
+      if (!l) { view = { page: 'lists' }; return pages.lists(); }
+      const n = l.items.filter((i) => i.done).length;
+      const sug = L.seasonSuggestions(today(), l.items.map((i) => i.name));
+      return `<button class="back" data-act="lists">‹ Alltagslisten</button>
+        <h1>${l.icon} ${esc(l.name)}</h1>
+        <div class="card ${l.items.length && n === l.items.length ? 'done-all' : ''}">${l.items.length ? `<b>${n} von ${l.items.length}</b> abgehakt` : 'Noch leer. Unten Sachen eintragen.'}
+          <div class="bar"><i style="width:${l.items.length ? n / l.items.length * 100 : 0}%"></i></div></div>
+        ${l.items.length ? `<ul class="list">${l.items.map((i) => `<li class="item ${i.done ? 'on' : ''}"><button class="tick" data-act="listTick" data-id="${i.id}" aria-pressed="${i.done}"><span class="box">${i.done ? '✓' : ''}</span><span>${i.icon}</span><span class="name">${esc(i.name)}</span></button><button class="side" data-act="listRemove" data-id="${i.id}" aria-label="${esc(i.name)} entfernen">✕</button></li>`).join('')}</ul>` : ''}
+        ${n ? '<button class="btn ghost" data-act="listReset">Alle Haken zurücksetzen</button>' : ''}
+        <h2>Eintragen</h2>
+        <textarea id="listText" rows="2" placeholder="z. B. Stifte, Mappe, Wasserflasche"></textarea>
+        <button class="btn" data-act="listAddItems">Hinzufügen</button>
+        ${sug.length ? `<h2>${L.SEASONS[L.seasonOf(today())].name}: Vorschläge</h2><p class="muted small">Ein Tipp übernimmt die Sache. Nur, was du wirklich brauchst.</p>
+          <div class="chips">${sug.map((s) => `<button class="chip" data-act="listSuggest" data-icon="${s.icon}" data-name="${esc(s.name)}">${s.icon} ${esc(s.name)}</button>`).join('')}</div>
+          <button class="btn ghost" data-act="listSuggestAll">Alle übernehmen</button>` : ''}
+        <button class="btn danger" data-act="listDelete">Liste löschen</button>`;
     }
   };
 
@@ -521,6 +559,64 @@
       save(); render();
     },
     ownRemove: (el) => { data.own.splice(el.dataset.n, 1); save(); render(); },
+    lists: () => go({ page: 'lists' }),
+    openList: (el) => go({ page: 'list', id: el.dataset.id }),
+    listAdd: () => {
+      const name = document.getElementById('listName').value.trim().slice(0, 40);
+      if (!name) return toast('Bitte einen Namen eintippen.');
+      const have = data.lists.find((l) => l.name.toLowerCase() === name.toLowerCase());
+      if (have) return go({ page: 'list', id: have.id });
+      const id = 'l' + uid();
+      data.lists.push({ id, name, icon: '📋', items: [] });
+      save(); go({ page: 'list', id });
+    },
+    preset: (el) => {
+      const p = L.LIST_PRESETS[el.dataset.key];
+      const have = data.lists.find((l) => l.name.toLowerCase() === p.name.toLowerCase());
+      if (have) return go({ page: 'list', id: have.id });
+      const id = 'l' + uid();
+      data.lists.push({ id, name: p.name, icon: p.icon, items: L.presetItems(el.dataset.key).map((i) => ({ id: uid(), name: i.name, icon: i.icon, done: false })) });
+      save(); go({ page: 'list', id });
+    },
+    listTick: (el) => {
+      const i = listOf().items.find((x) => x.id === el.dataset.id);
+      i.done = !i.done;
+      save(); render();
+    },
+    listRemove: (el) => {
+      const l = listOf();
+      l.items = l.items.filter((x) => x.id !== el.dataset.id);
+      save(); render();
+    },
+    listReset: () => {
+      listOf().items.forEach((i) => { i.done = false; });
+      save(); render();
+    },
+    listAddItems: () => {
+      const l = listOf();
+      const found = L.parseDictation(document.getElementById('listText').value);
+      if (!found.length) return toast('Bitte erst etwas eintippen.');
+      for (const f of found) {
+        if (!l.items.some((i) => i.name.toLowerCase() === f.name.toLowerCase())) l.items.push({ id: uid(), name: f.name, icon: f.icon, done: false });
+      }
+      save(); render();
+    },
+    listSuggest: (el) => {
+      const l = listOf();
+      if (!l.items.some((i) => i.name.toLowerCase() === el.dataset.name.toLowerCase())) l.items.push({ id: uid(), name: el.dataset.name, icon: el.dataset.icon, done: false });
+      save(); render();
+    },
+    listSuggestAll: () => {
+      const l = listOf();
+      for (const s of L.seasonSuggestions(today(), l.items.map((i) => i.name))) l.items.push({ id: uid(), name: s.name, icon: s.icon, done: false });
+      save(); render();
+    },
+    listDelete: () => {
+      const l = listOf();
+      if (!confirm(`Liste „${l.name}“ löschen?`)) return;
+      data.lists = data.lists.filter((x) => x !== l);
+      save(); go({ page: 'lists' });
+    },
     export: () => giveFile(`vergissmeinnicht-${today()}.json`, 'application/json', JSON.stringify(data, null, 2))
   };
 
@@ -534,6 +630,10 @@
     const group = (c) => c === 'schuhe' ? 'kleidung' : known.includes(c) ? c : 'sonst';
     return {
       groups, order: (d.order || []).filter((k) => known.includes(k)),
+      lists: (d.lists || []).filter((l) => l && l.name).map((l) => ({
+        id: uid(), name: str(l.name).slice(0, 40), icon: str(l.icon).slice(0, 8) || '📋',
+        items: (l.items || []).map((i) => ({ id: uid(), name: str(i.name), icon: str(i.icon).slice(0, 8) || L.iconFor(str(i.name)), done: !!i.done })).filter((i) => i.name)
+      })),
       own: (d.own || []).map((o) => ({ name: str(o.name), cat: group(o.cat) })),
       trips: d.trips.map((t) => ({
         id: uid(), place: str(t.place), from: date(t.from), to: date(t.to),
