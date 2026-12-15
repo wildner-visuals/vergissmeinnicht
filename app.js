@@ -585,8 +585,10 @@
     },
     listRemove: (el) => {
       const l = listOf();
-      l.items = l.items.filter((x) => x.id !== el.dataset.id);
+      const n = l.items.findIndex((x) => x.id === el.dataset.id);
+      const [i] = l.items.splice(n, 1);
       save(); render();
+      toast(`${i.name} entfernt.`, () => { l.items.splice(n, 0, i); save(); render(); });
     },
     listReset: () => {
       listOf().items.forEach((i) => { i.done = false; });
