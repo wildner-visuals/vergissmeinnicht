@@ -138,6 +138,21 @@
     <path d="M84 118q40-14 78 0t92-8q22-6 30-22" fill="none" stroke="#fff6e3" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
     <path d="m279 80 10 10m0-10-10 10" stroke="#c93a4f" stroke-width="4" stroke-linecap="round"/></svg>`;
 
+  const kg = (g) => (g / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' kg';
+  const limitVon = (t) => Object.assign({ koffer: t.travel === 'flug' ? 23 : 0, hand: t.travel === 'flug' ? 8 : 0 }, t.limit);
+  const gewichtHtml = (t) => {
+    if (!t.items.length) return '';
+    const w = L.gewicht(t), lim = limitVon(t);
+    const zeile = (k, icon, name) => {
+      const max = lim[k] * 1000, zuviel = max && w[k] > max;
+      return `<div class="kilo ${zuviel ? 'zuviel' : ''}"><span>${icon} ${name}</span><b>ca. ${kg(w[k])}${max ? ` <small>von ${lim[k].toLocaleString('de-DE')} kg</small>` : ''}</b>${max ? `<div class="bar"><i style="width:${Math.min(100, w[k] / max * 100)}%"></i></div>` : ''}${zuviel ? `<em>${kg(w[k] - max)} zu viel</em>` : ''}</div>`;
+    };
+    const schwer = [...t.items].map((i) => ({ i, g: L.gramm(i) * i.qty })).sort((a, b) => b.g - a.g).slice(0, 3);
+    return `<details class="card gewicht"${view.gewicht ? ' open' : ''}><summary>${t.travel === 'flug' ? zeile('koffer', '🧳', 'Koffer') + zeile('hand', '🎒', 'Handgepäck') : zeile('koffer', '⚖️', 'Gepäck')}</summary>
+      <p class="muted small">Geschätzt aus deiner Liste, ohne den Koffer selbst. Am schwersten: ${schwer.map((x) => `${esc(x.i.name)} (${kg(x.g)})`).join(', ')}. Über ✎ trägst du genaue Werte ein.</p>
+      <div class="row">${[['koffer', t.travel === 'flug' ? 'Koffer max. (kg)' : 'Grenze (kg, 0 = keine)']].concat(t.travel === 'flug' ? [['hand', 'Hand max. (kg)']] : []).map(([k, l]) => `<div class="grow"><label for="lim-${k}">${l}</label><input id="lim-${k}" data-limit="${k}" type="number" inputmode="decimal" min="0" max="200" step="0.5" value="${lim[k]}"></div>`).join('')}</div></details>`;
+  };
+
   const pages = {
     home() {
       const list = [...data.trips].sort((a, b) => (a.to < today()) - (b.to < today()) || a.from.localeCompare(b.from));
@@ -159,6 +174,7 @@
     form() {
       const d = draft;
       return `<button class="back" data-act="cancel">‹ Zurück</button><h1>${d.id ? 'Reise ändern' : 'Wohin geht’s?'}</h1>
+        ${d.copy ? `<p class="card small">📋 Packliste von <b>${esc(d.copyName)}</b> wird übernommen, alle Haken sind wieder leer. Das Ziel kannst du ändern.</p>` : ''}
         <label for="place">Reiseziel</label>
         <div class="row"><input id="place" class="grow" value="${esc(d.place)}" placeholder="z. B. Porto" autocomplete="off" enterkeyhint="search"><button class="btn fit" data-act="search">Suchen</button></div>
         <div class="results" id="results">${d.geo ? `<p class="muted small" style="margin-top:6px">📍 ${esc(d.geo.name)}, ${esc(d.geo.region)}</p>` : ''}</div>
@@ -167,7 +183,7 @@
         <label>Was für ein Urlaub? <span class="muted small">Mehrfach möglich</span></label>${chips('types', L.TYPES, d.types)}
         <label>Anreise</label>${chips('travel', L.TRAVEL, [d.travel])}
         <label>Außerdem</label>${chips('extras', L.EXTRAS, d.extras)}
-        <button class="btn" data-act="create">${d.id ? 'Speichern' : 'Vorschläge erstellen'}</button>`;
+        <button class="btn" data-act="create">${d.id ? 'Speichern' : d.copy ? 'Reise mit dieser Liste anlegen' : 'Vorschläge erstellen'}</button>`;
     },
 
     trip() {
@@ -215,11 +231,14 @@
           : back && !items.length ? 'Noch nichts als gepackt abgehakt. Erst unter „Packen“ abhaken, was mitkommt.'
           : `<b>${done} von ${items.length}</b> ${back ? 'wieder drin' : 'gepackt'}`}
           <div class="bar"><i style="width:${items.length ? done / items.length * 100 : 0}%"></i></div></div>
+        ${back ? '' : gewichtHtml(t)}
         <button class="link" data-act="groups">↕️ Gruppen ordnen</button>
         ${view.mode === 'case' ? `<div class="suitcase">${groups}</div>` : groups}
         ${edit ? `<div class="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-label="Eintrag ändern"><b>${edit.icon} ${esc(edit.name)}</b>
           <label>Anzahl</label><div class="row stepper"><button class="btn ghost fit" data-act="step" data-by="-1" aria-label="Weniger">−</button><strong>${edit.qty}</strong><button class="btn ghost fit" data-act="step" data-by="1" aria-label="Mehr">＋</button></div>
           <label for="itemCat">Gruppe</label><select id="itemCat">${catOptions(all[edit.cat] ? edit.cat : 'sonst')}</select>
+          <label for="itemG">Gewicht je Stück (Gramm)</label><input id="itemG" type="number" inputmode="numeric" min="0" max="100000" step="10" value="${edit.g || ''}" placeholder="geschätzt ${L.gramm(Object.assign({}, edit, { g: 0 }))} g">
+          ${t.travel === 'flug' ? `<label>Wo kommt es hin?</label><div class="seg">${[['koffer', '🧳 Koffer'], ['hand', '🎒 Hand'], ['an', '👕 An mir']].map(([k, l]) => `<button type="button" data-act="bag" data-bag="${k}" aria-pressed="${L.tasche(edit, t.travel) === k}">${l}</button>`).join('')}</div>` : ''}
           <button class="btn" data-act="closeItem">Fertig</button></div></div>` : ''}
 
         <div class="add"><h2>Selbst eintragen oder diktieren</h2>
@@ -231,6 +250,7 @@
         </div>
         <button class="btn ghost" data-act="teilen">📤 Liste als Text teilen</button>
         <button class="btn ghost" data-act="calendar">⏰ Erinnerung für den letzten Abend in den Kalender</button>
+        <button class="btn ghost" data-act="copy">📋 Als Vorlage für neue Reise</button>
         <button class="btn ghost" data-act="edit">✏️ Reise ändern</button>
         <button class="btn danger" data-act="delete">Reise löschen</button>`;
     },
@@ -403,7 +423,19 @@
     if (draft !== d) return; // inzwischen abgebrochen
     let t = data.trips.find((x) => x.id === d.id);
     const changed = !t || t.from !== d.from || t.to !== d.to || JSON.stringify(t.geo) !== JSON.stringify(d.geo);
-    if (!t) { t = { id: uid(), items: [], removed: [], weather: null }; data.trips.push(t); }
+    if (!t) {
+      t = { id: uid(), items: [], removed: [], weather: null };
+      const alt = d.copy && data.trips.find((x) => x.id === d.copy);
+      if (alt) {
+        // Andere Reisedauer: Mengen von Socken und Co. neu berechnen, eigene Mengen sonst behalten
+        const gleich = L.tripDays(alt.from, alt.to) === L.tripDays(d.from, d.to);
+        const mengen = new Map(L.suggest(d, null, data.own).map((i) => [i.name.toLowerCase(), i.qty]));
+        t.items = alt.items.map((i) => newItem(Object.assign({}, i, { qty: gleich ? i.qty : mengen.get(i.name.toLowerCase()) || i.qty }), Object.assign({}, i.g ? { g: i.g } : {}, i.bag ? { bag: i.bag } : {})));
+        t.removed = [...alt.removed];
+        if (alt.limit && alt.travel === d.travel) t.limit = Object.assign({}, alt.limit);
+      }
+      data.trips.push(t);
+    }
     Object.assign(t, { place: d.place, geo: d.geo, from: d.from, to: d.to, types: d.types, extras: d.extras, travel: d.travel });
     if (changed) t.weather = null;
     if (changed && t.geo) {
@@ -452,7 +484,14 @@
       save(); render();
     },
     edit: () => { draft = newDraft(current()); go({ page: 'form', id: view.id }); },
-    cancel: () => { const t = data.trips.find((x) => x.id === draft.id); draft = null; t ? openTrip(t) : go({ page: 'home' }); },
+    cancel: () => { const t = data.trips.find((x) => x.id === (draft.id || draft.copy)); draft = null; t ? openTrip(t) : go({ page: 'home' }); },
+    copy: () => {
+      const t = current();
+      const tage = L.tripDays(t.from, t.to);
+      draft = Object.assign(newDraft(t), { id: undefined, copy: t.id, copyName: t.place, from: L.addDays(today(), 7), to: L.addDays(today(), 6 + tage) });
+      go({ page: 'form' });
+    },
+    bag: (el) => { current().items.find((x) => x.id === view.item).bag = el.dataset.bag; save(); render(); },
     chip: (el) => {
       const { group, key } = el.dataset;
       if (group === 'travel') {
@@ -642,9 +681,10 @@
         geo: t.geo ? { name: str(t.geo.name), region: str(t.geo.region), lat: Number(t.geo.lat), lon: Number(t.geo.lon) } : null,
         types: keys(t.types, L.TYPES), extras: keys(t.extras, L.EXTRAS), travel: Object.hasOwn(L.TRAVEL, t.travel) ? t.travel : 'auto',
         weather: null, removed: (t.removed || []).map(str),
+        ...(t.limit ? { limit: Object.fromEntries(['koffer', 'hand'].filter((k) => Number(t.limit[k]) >= 0).map((k) => [k, Math.min(200, Number(t.limit[k]))])) } : {}),
         items: t.items.map((i) => {
           const cat = group(i.cat);
-          return { id: uid(), name: str(i.name), cat, icon: L.iconFor(str(i.name), cat), qty: Math.min(99, Math.max(1, parseInt(i.qty, 10) || 1)), packed: !!i.packed, back: !!i.back, left: !!i.left };
+          return { id: uid(), name: str(i.name), cat, icon: L.iconFor(str(i.name), cat), qty: Math.min(99, Math.max(1, parseInt(i.qty, 10) || 1)), packed: !!i.packed, back: !!i.back, left: !!i.left, ...(Number(i.g) > 0 ? { g: Math.min(100000, Math.round(Number(i.g))) } : {}), ...(['koffer', 'hand', 'an'].includes(i.bag) ? { bag: i.bag } : {}) };
         })
       }))
     };
@@ -692,7 +732,19 @@
     addEventListener('pointerup', end);
     addEventListener('pointercancel', end);
   });
+  app.addEventListener('toggle', (e) => { if (e.target.classList.contains('gewicht')) view.gewicht = e.target.open; }, true);
   app.addEventListener('change', async (e) => {
+    if (e.target.id === 'itemG') {
+      const i = current().items.find((x) => x.id === view.item);
+      const g = Math.round(Number(e.target.value));
+      if (g > 0) i.g = Math.min(100000, g); else delete i.g;
+      save(); // neu gezeichnet wird beim Schließen, sonst ginge der Tipp auf „Fertig“ verloren
+    }
+    if (e.target.dataset.limit) {
+      const t = current();
+      t.limit = Object.assign(limitVon(t), { [e.target.dataset.limit]: Math.min(200, Math.max(0, Number(e.target.value) || 0)) });
+      save(); render();
+    }
     if (e.target.id === 'itemCat') {
       current().items.find((x) => x.id === view.item).cat = e.target.value;
       save(); render();

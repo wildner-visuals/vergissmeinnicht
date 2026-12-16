@@ -127,6 +127,30 @@
   const iconFor = (name, cat) => (KNOWN.get(norm(name)) || {}).icon || (CATS[cat] || CATS.sonst)[0];
   const catFor = (name) => (KNOWN.get(norm(name)) || {}).cat || 'sonst';
 
+  // Grobe Gewichte in Gramm je Stück (Schätzung, jede Sache lässt sich überschreiben)
+  const GRAMM = {
+    'ausweis': 10, 'bankkarte': 5, 'kreditkarte': 5, 'krankenkassenkarte': 5, 'bargeld': 50, 'schlüssel': 80, 'reisepass oder ausweis (ausland)': 40, 'führerschein': 5, 'fahrzeugschein': 10,
+    'handy': 200, 'ladekabel': 100, 'powerbank': 350, 'kopfhörer': 150, 'laptop': 1600, 'laptop-ladegerät': 350, 'reiseadapter': 150, 'auto-ladegerät': 60, 'handyhalterung': 120,
+    'unterhosen': 60, 'socken': 60, 't-shirts': 170, 'hosen': 600, 'pullover': 500, 'schlafsachen': 350, 'wäschebeutel': 50, 'bequeme schuhe': 800, 'eingelaufene laufschuhe': 700, 'badesachen': 200, 'kurze hose': 300, 'badelatschen': 400,
+    'schickes outfit': 900, 'hemden': 250, 'anzug oder blazer': 1300, 'schicke schuhe': 900, 'abendgarderobe': 1100, 'leichte jacke': 500, 'regenjacke': 400, 'winterjacke': 1300, 'schal': 200, 'handschuhe': 120, 'mütze': 80, 'lange unterwäsche': 200, 'warme schuhe': 1200,
+    'wanderschuhe': 1200, 'wandersocken': 90, 'funktionsshirts': 150, 'skijacke': 1200, 'skihose': 900, 'skiunterwäsche': 220, 'skisocken': 110, 'gummistiefel': 1500, 'radhosen': 180, 'radtrikots': 160, 'lycra-shirt': 200, 'cap oder sonnenhut': 90,
+    'zahnbürste': 20, 'zahnpasta': 100, 'duschgel & shampoo': 500, 'deo': 100, 'medikamente': 100, 'pflaster': 20, 'sonnencreme': 250, 'mückenschutz': 120, 'lippenpflege': 10, 'flüssigkeiten-beutel': 600, 'mittel gegen seekrankheit': 20, 'ohrstöpsel': 10, 'feuchttücher': 250,
+    'kamera': 700, 'objektive': 600, 'kamera-akkus': 150, 'akku-ladegerät': 150, 'sd-karten': 10, 'stativ': 1500, 'mikrofon': 150, 'nd-filter': 100, 'reinigungstuch': 10, 'action-cam': 160, 'action-cam-halterungen': 250, 'ssd oder festplatte': 100, 'kartenleser': 40,
+    'drohne': 800, 'drohnen-fernsteuerung': 400, 'drohnen-akkus': 400, 'drohnen-ladegerät': 250, 'ersatz-propeller': 20,
+    'strandtuch': 500, 'mikrofaser-handtuch': 250, 'poncho-handtuch': 900, 'buch': 350, 'sonnenbrille': 60, 'tagesrucksack': 700, 'trinkflasche': 250, 'nackenkissen': 300, 'regenschirm': 350, 'regencape': 150, 'snacks': 400, 'unterlagen': 400,
+    'zelt': 3000, 'schlafsack': 1200, 'isomatte': 600, 'kocher & gas': 700, 'topf & besteck': 600, 'taschenmesser': 100, 'stirnlampe': 100, 'feuerzeug': 20, 'müllbeutel': 60, 'toilettenpapier': 120,
+    'surfbrett': 3500, 'neoprenanzug': 2200, 'surfwachs': 90, 'leash': 250, 'finnen & schlüssel': 350, 'schnorchel & maske': 600, 'wasserdichter beutel': 200,
+    'klettergurt': 400, 'kletterschuhe': 500, 'kletterhelm': 300, 'seil': 3800, 'karabiner & sicherung': 900, 'chalkbag': 200, 'ski oder snowboard': 6000, 'skischuhe': 3500, 'skihelm': 500, 'skibrille': 200,
+    'fahrrad': 13000, 'fahrradhelm': 300, 'radhandschuhe': 60, 'flickzeug & multitool': 300, 'luftpumpe': 200, 'ersatzschlauch': 150, 'fahrradlicht': 100, 'schloss': 1000,
+    'angelruten': 900, 'rollen & schnur': 600, 'haken & köder': 400, 'angelkoffer': 2500, 'kescher': 800, 'anglermesser & zange': 300, 'angelstuhl': 3000
+  };
+  const JE_GRUPPE = { doku: 20, kleidung: 300, bad: 120, tech: 200, foto: 250, angeln: 500, sport: 500, camping: 500, sonst: 250 };
+  const gramm = (i) => (i.g > 0 ? i.g : GRAMM[norm(i.name)] || JE_GRUPPE[i.cat] || 250);
+  // Beim Flug: Wertsachen, Dokumente und Akkus gehören ins Handgepäck
+  const HAND = new Set(['doku', 'tech', 'foto']);
+  const tasche = (i, travel) => (travel !== 'flug' ? 'koffer' : i.bag || (HAND.has(i.cat) && norm(i.name) !== 'stativ' ? 'hand' : 'koffer'));
+  const gewicht = (trip) => trip.items.reduce((s, i) => { s[tasche(i, trip.travel)] += gramm(i) * i.qty; return s; }, { koffer: 0, hand: 0, an: 0 });
+
   const NUMBERS = { ein: 1, eine: 1, einen: 1, einmal: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, zwölf: 12 };
   const FILLER = /^(ich (habe|hab|nehme|brauche|packe)( noch)?|noch|auch|dann|dazu|außerdem|und|mein|meine|meinen|der|die|das|den)\s+/i;
 
@@ -220,6 +244,6 @@
     return SEASONS[seasonOf(date)].items.map(splitIcon).filter((i) => !names.has(norm(i.name)));
   };
 
-  const Logic = { CATS, TYPES, EXTRAS, TRAVEL, suggest, parseDictation, summarize, sortGroups, iconFor, catFor, tripDays, addDays, ics, LIST_PRESETS, SEASONS, presetItems, seasonOf, seasonSuggestions };
+  const Logic = { gramm, tasche, gewicht, CATS, TYPES, EXTRAS, TRAVEL, suggest, parseDictation, summarize, sortGroups, iconFor, catFor, tripDays, addDays, ics, LIST_PRESETS, SEASONS, presetItems, seasonOf, seasonSuggestions };
   globalThis.Logic = Logic;
 })();
