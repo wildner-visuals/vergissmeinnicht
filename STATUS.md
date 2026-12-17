@@ -14,3 +14,10 @@ Version 2 online (Gruppen, Angeln, Abenteuer-Design), Julius testet.
 - Keine Push-Nachricht; Erinnerung über Kalendereintrag und Hinweis in der App
 - Wird eine Urlaubsart abgewählt, bleiben deren Sachen auf der Liste
 - Auf echtem iPhone ungetestet: Ziehen der Gruppen, Diktier-Knopf, Kalendereintrag, Export
+
+## Optik-Runde 2, 17.12.2026 (v43)
+- Dunkelmodus: Titelbild zeigt Mond und Sterne statt hellem Sonnenuntergang, gewählte Umschalter heben sich ab, Kofferrand heller. Warum: Das helle Bild blendete, „gewählt“ war dunkler als „nicht gewählt“. Tagsüber bleiben Farben, Bild und Symbol gleich, weil sie Julius gefallen.
+- Liste / Koffer-Ansicht leiser als Packen / Rückreise. Warum: Zwei gleiche Leisten übereinander waren nicht zu unterscheiden.
+- Stift und Kreuz als klare Strich-Symbole, Auswahlfelder mit eigenem Pfeil, Wettertage über die volle Breite, Abstand vor Listen, Trennstriche in der Koffer-Ansicht.
+- Neuigkeiten-Fenster wie die übrigen Fenster, Statusleiste (theme-color) passend zu hell und dunkel.
+- Offen: auf echtem iPhone ansehen.

@@ -1,11 +1,11 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-17-gewicht-vorlage';
+  const NEWS_ID = '2026-12-17-optik-2';
   const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
-    ['Gepäckgewicht:', 'Jede Reise schätzt, wie schwer dein Gepäck wird. Beim Flug getrennt nach Koffer und Handgepäck, mit Warnung über der Grenze. Genaue Werte trägst du über ✎ ein.'],
-    ['Alte Reise als Vorlage:', 'Unten in jeder Reise auf „Als Vorlage für neue Reise“ tippen. Die ganze Packliste kommt mit, die Haken sind wieder leer.'],
+    ['Nachts am Lagerplatz:', 'Im Dunkelmodus zeigt das Titelbild jetzt Mond und Sterne statt Sonnenuntergang.'],
+    ['Aufgeräumt:', 'Packen und Rückreise stehen im Vordergrund, die Symbole zum Ändern und Entfernen sind größer.'],
   ];
   const KEY = 'vergissmeinnicht.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }
@@ -16,12 +16,13 @@
     if (text) n.textContent = text;
     return n;
   };
-  const back = el('div', 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center');
-  const card = el('div', 'width:100%;max-width:560px;max-height:85vh;overflow:auto;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--surface);color:var(--fg)');
+  // gleiche Klassen wie die übrigen Fenster
+  const back = el('div', 'z-index:10000'); back.className = 'overlay';
+  const card = el('div'); card.className = 'sheet';
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-modal', 'true');
   card.setAttribute('aria-label', TITLE);
-  const list = el('ul', 'list-style:disc;margin:0 0 6px;padding-left:22px');
+  const list = el('ul', 'margin:0 0 6px');
   NEWS.forEach(([head, text]) => {
     const li = el('li', 'margin-bottom:12px');
     li.append(el('b', '', head), ' ' + text);
@@ -31,7 +32,7 @@
   ok.className = 'btn';
   ok.type = 'button';
   ok.addEventListener('click', () => { localStorage.setItem(KEY, NEWS_ID); back.remove(); });
-  card.append(el('b', 'display:block;margin-bottom:14px;font-size:19px;text-align:center', '✨ ' + TITLE), list, ok);
+  card.append(el('b', 'display:block;margin-bottom:14px;font-size:19px', TITLE), list, ok);
   back.append(card);
   document.body.append(back);
 })();

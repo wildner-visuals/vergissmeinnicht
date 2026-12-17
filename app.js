@@ -127,14 +127,18 @@
   const chips = (group, options, selected) => `<div class="chips">${Object.entries(options).map(([k, v]) =>
     `<button type="button" class="chip" data-act="chip" data-group="${group}" data-key="${k}" aria-pressed="${selected.includes(k)}">${v}</button>`).join('')}</div>`;
 
+  // Strich-Symbole, auf jedem Gerät gleich groß
+  const strich = (d) => `<svg class="strich" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const STIFT = strich('M5 19l1-4L15.5 5.5a1.8 1.8 0 0 1 2.6 0l.4.4a1.8 1.8 0 0 1 0 2.6L9 18zM13.5 7.5l3 3'), KREUZ = strich('M6.5 6.5l11 11M17.5 6.5l-11 11');
   const catOptions = (sel) => { const c = cats(); return groupIds().map((k) => `<option value="${k}"${k === sel ? ' selected' : ''}>${c[k][0]} ${esc(c[k][1])}</option>`).join(''); };
 
   const HERO = `<svg class="scene" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <rect width="360" height="130" fill="#f4a259"/><rect width="360" height="55" fill="#e9774a"/><circle cx="265" cy="62" r="26" fill="#ffe08a"/>
-    <path d="M0 96 60 42 98 78 150 28 224 96 268 66 360 112V130H0Z" fill="#5b7f73"/><path d="m150 28 17 17-9-3-8 7-8-6-9 3ZM60 42l14 13-9-2-6 5-7-5-6 2Z" fill="#fff6e3"/>
-    <path d="M0 108q70-24 150-4t210-8v34H0Z" fill="#2f5d47"/>
+    <rect class="h-tief" width="360" height="130" fill="#f4a259"/><rect class="h-hoch" width="360" height="55" fill="#e9774a"/><circle class="h-sonne" cx="265" cy="62" r="26" fill="#ffe08a"/>
+    <path class="h-sterne" d="M28 22h.1M84 14h.1M118 38h.1M206 18h.1M232 40h.1M304 16h.1M336 44h.1M60 30h.1M178 12h.1M322 70h.1" fill="none" stroke="#fff6e3" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M0 96 60 42 98 78 150 28 224 96 268 66 360 112V130H0Z" class="h-berg" fill="#5b7f73"/><path d="m150 28 17 17-9-3-8 7-8-6-9 3ZM60 42l14 13-9-2-6 5-7-5-6 2Z" fill="#fff6e3"/>
+    <path d="M0 108q70-24 150-4t210-8v34H0Z" class="h-wiese" fill="#2f5d47"/>
     <path d="m40 112 18-32 18 32Z" fill="#e0712c"/><path d="m58 80 7 32H51Z" fill="#7a3516"/>
-    <g fill="#1e4231"><path d="m300 112 12-34 12 34Z"/><path d="m322 116 10-28 10 28Z"/><path d="m14 112 8-24 8 24Z"/></g>
+    <g class="h-baum" fill="#1e4231"><path d="m300 112 12-34 12 34Z"/><path d="m322 116 10-28 10 28Z"/><path d="m14 112 8-24 8 24Z"/></g>
     <path d="M84 118q40-14 78 0t92-8q22-6 30-22" fill="none" stroke="#fff6e3" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
     <path d="m279 80 10 10m0-10-10 10" stroke="#c93a4f" stroke-width="4" stroke-linecap="round"/></svg>`;
 
@@ -149,7 +153,7 @@
     };
     const schwer = [...t.items].map((i) => ({ i, g: L.gramm(i) * i.qty })).sort((a, b) => b.g - a.g).slice(0, 3);
     return `<details class="card gewicht"${view.gewicht ? ' open' : ''}><summary>${t.travel === 'flug' ? zeile('koffer', '🧳', 'Koffer') + zeile('hand', '🎒', 'Handgepäck') : zeile('koffer', '⚖️', 'Gepäck')}</summary>
-      <p class="muted small">Geschätzt aus deiner Liste, ohne den Koffer selbst. Am schwersten: ${schwer.map((x) => `${esc(x.i.name)} (${kg(x.g)})`).join(', ')}. Über ✎ trägst du genaue Werte ein.</p>
+      <p class="muted small">Geschätzt aus deiner Liste, ohne den Koffer selbst. Am schwersten: ${schwer.map((x) => `${esc(x.i.name)} (${kg(x.g)})`).join(', ')}. Über den Stift trägst du genaue Werte ein.</p>
       <div class="row">${[['koffer', t.travel === 'flug' ? 'Koffer max. (kg)' : 'Grenze (kg, 0 = keine)']].concat(t.travel === 'flug' ? [['hand', 'Hand max. (kg)']] : []).map(([k, l]) => `<div class="grow"><label for="lim-${k}">${l}</label><input id="lim-${k}" data-limit="${k}" type="number" inputmode="decimal" min="0" max="200" step="0.5" value="${lim[k]}"></div>`).join('')}</div></details>`;
   };
 
@@ -203,10 +207,10 @@
         const on = back ? i.back : i.packed;
         const cls = `${on ? 'on' : ''} ${back && i.left ? 'left' : ''}`;
         const label = `${i.qty > 1 ? i.qty + ' × ' : ''}${esc(i.name)}`;
-        if (view.mode === 'case') return `<button class="tile ${cls}" data-act="tick" data-id="${i.id}" aria-pressed="${on}"><span>${i.icon}</span>${label}</button>`;
+        if (view.mode === 'case') return `<button class="tile ${cls}" data-act="tick" data-id="${i.id}" aria-pressed="${on}"><span>${i.icon}</span>${label.replace(/([a-zäöüß]{5,})(karte|beutel|tasche|schuhe|kleidung|flasche|mittel|creme|hosen|sachen)\b/i, '$1&shy;$2')}</button>`;
         return `<li class="item ${cls}"><button class="tick" data-act="tick" data-id="${i.id}" aria-pressed="${on}"><span class="box">${on ? '✓' : ''}</span><span>${i.icon}</span><span class="name">${label}</span></button>
           ${back ? `<button class="side" data-act="left" data-id="${i.id}" aria-pressed="${i.left}">${i.left ? 'doch mit' : 'bleibt da'}</button>`
-            : `<button class="side" data-act="item" data-id="${i.id}" aria-label="Anzahl und Gruppe von ${esc(i.name)} ändern">✎</button><button class="side" data-act="remove" data-id="${i.id}" aria-label="${esc(i.name)} entfernen">✕</button>`}</li>`;
+            : `<button class="side" data-act="item" data-id="${i.id}" aria-label="Anzahl und Gruppe von ${esc(i.name)} ändern">${STIFT}</button><button class="side" data-act="remove" data-id="${i.id}" aria-label="${esc(i.name)} entfernen">${KREUZ}</button>`}</li>`;
       };
 
       const all = cats();
@@ -225,7 +229,7 @@
         ${remind ? '<button class="banner btn" data-act="phase" data-phase="back" style="background:var(--yellow);color:#17213a">🌙 Letzte Nacht? Jetzt gegenchecken, ob alles wieder dabei ist.</button>' : ''}
         ${weather}
         <div class="seg"><button data-act="phase" data-phase="pack" aria-pressed="${!back}">🧳 Packen</button><button data-act="phase" data-phase="back" aria-pressed="${back}">🏠 Rückreise</button></div>
-        <div class="seg"><button data-act="mode" data-mode="list" aria-pressed="${view.mode !== 'case'}">Liste</button><button data-act="mode" data-mode="case" aria-pressed="${view.mode === 'case'}">Koffer-Ansicht</button></div>
+        <div class="seg klein"><button data-act="mode" data-mode="list" aria-pressed="${view.mode !== 'case'}">Liste</button><button data-act="mode" data-mode="case" aria-pressed="${view.mode === 'case'}">Koffer-Ansicht</button></div>
         <div class="card ${items.length && done === items.length ? 'done-all' : ''}">${items.length && done === items.length
           ? (back ? '🎉 Alles wieder dabei. Gute Heimreise!' : '🎉 Alles gepackt. Gute Reise!')
           : back && !items.length ? 'Noch nichts als gepackt abgehakt. Erst unter „Packen“ abhaken, was mitkommt.'
@@ -245,7 +249,7 @@
           <textarea id="dict" rows="2" placeholder="z. B. Stativ, drei T-Shirts und Nackenkissen">${esc(dictText)}</textarea>
           <div class="row"><button class="btn ghost mic" data-act="mic" aria-pressed="${!!recog}">${recog ? '⏹️ Stopp' : '🎤 Diktieren'}</button><button class="btn" data-act="parse">Übernehmen</button></div>
           ${pending.length ? `<div class="card"><b>Erkannt – bitte prüfen</b><ul class="preview">${pending.map((p, n) => `<li><span>${p.icon}</span><span class="grow name">${p.qty > 1 ? p.qty + ' × ' : ''}${esc(p.name)}</span>
-            <select data-pending="${n}" aria-label="Kategorie" style="width:150px">${catOptions(p.cat)}</select><button class="side" data-act="drop" data-n="${n}" aria-label="Verwerfen">✕</button></li>`).join('')}</ul>
+            <select data-pending="${n}" aria-label="Kategorie" style="width:150px">${catOptions(p.cat)}</select><button class="side" data-act="drop" data-n="${n}" aria-label="Verwerfen">${KREUZ}</button></li>`).join('')}</ul>
             <button class="btn" data-act="addPending">${pending.length} hinzufügen</button></div>` : ''}
         </div>
         <button class="btn ghost" data-act="teilen">📤 Liste als Text teilen</button>
@@ -261,7 +265,7 @@
       return `<button class="back" data-act="leaveGroups">‹ Zurück</button><h1>↕️ Gruppen ordnen</h1>
         <p class="muted">Am Griff ☰ ziehen oder die Pfeile nutzen. Gilt für alle Reisen.</p>
         <ul class="list sortable">${ids.map((k, n) => `<li class="item" data-group-id="${k}"><span class="handle" aria-hidden="true">☰</span><span class="grow name">${all[k][0]} ${esc(all[k][1])}</span>
-          ${data.groups.some((g) => g.id === k) ? `<button class="side" data-act="groupRemove" data-id="${k}" aria-label="Gruppe ${esc(all[k][1])} löschen">✕</button>` : ''}
+          ${data.groups.some((g) => g.id === k) ? `<button class="side" data-act="groupRemove" data-id="${k}" aria-label="Gruppe ${esc(all[k][1])} löschen">${KREUZ}</button>` : ''}
           <button class="side" data-act="move" data-id="${k}" data-by="-1" aria-label="${esc(all[k][1])} nach oben"${n ? '' : ' disabled'}>▲</button>
           <button class="side" data-act="move" data-id="${k}" data-by="1" aria-label="${esc(all[k][1])} nach unten"${n < ids.length - 1 ? '' : ' disabled'}>▼</button></li>`).join('')}</ul>
         <label for="groupName">Eigene Gruppe anlegen</label>
@@ -275,7 +279,7 @@
         <textarea id="ownText" rows="2" placeholder="z. B. Nackenkissen, Angelrute, Gimbal"></textarea>
         <label for="ownCat">Kategorie</label><select id="ownCat"><option value="">Automatisch</option>${catOptions('')}</select>
         <button class="btn" data-act="ownAdd">Hinzufügen</button>
-        ${data.own.length ? `<h2>Gemerkt</h2><ul class="list">${data.own.map((o, n) => `<li class="item"><span class="tick"><span>${L.iconFor(o.name, o.cat)}</span><span class="name">${esc(o.name)}</span></span><button class="side" data-act="ownRemove" data-n="${n}" aria-label="${esc(o.name)} entfernen">✕</button></li>`).join('')}</ul>` : ''}`;
+        ${data.own.length ? `<h2>Gemerkt</h2><ul class="list">${data.own.map((o, n) => `<li class="item"><span class="tick"><span>${L.iconFor(o.name, o.cat)}</span><span class="name">${esc(o.name)}</span></span><button class="side" data-act="ownRemove" data-n="${n}" aria-label="${esc(o.name)} entfernen">${KREUZ}</button></li>`).join('')}</ul>` : ''}`;
     },
 
     // Alltagslisten: Schule, Arbeit, Einkaufen … dauerhaft gespeichert, Abhaken setzt sich nur zurück
@@ -303,7 +307,7 @@
         <h1>${l.icon} ${esc(l.name)}</h1>
         <div class="card ${l.items.length && n === l.items.length ? 'done-all' : ''}">${l.items.length ? `<b>${n} von ${l.items.length}</b> abgehakt` : 'Noch leer. Unten Sachen eintragen.'}
           <div class="bar"><i style="width:${l.items.length ? n / l.items.length * 100 : 0}%"></i></div></div>
-        ${l.items.length ? `<ul class="list">${l.items.map((i) => `<li class="item ${i.done ? 'on' : ''}"><button class="tick" data-act="listTick" data-id="${i.id}" aria-pressed="${i.done}"><span class="box">${i.done ? '✓' : ''}</span><span>${i.icon}</span><span class="name">${esc(i.name)}</span></button><button class="side" data-act="listRemove" data-id="${i.id}" aria-label="${esc(i.name)} entfernen">✕</button></li>`).join('')}</ul>` : ''}
+        ${l.items.length ? `<ul class="list">${l.items.map((i) => `<li class="item ${i.done ? 'on' : ''}"><button class="tick" data-act="listTick" data-id="${i.id}" aria-pressed="${i.done}"><span class="box">${i.done ? '✓' : ''}</span><span>${i.icon}</span><span class="name">${esc(i.name)}</span></button><button class="side" data-act="listRemove" data-id="${i.id}" aria-label="${esc(i.name)} entfernen">${KREUZ}</button></li>`).join('')}</ul>` : ''}
         ${n ? '<button class="btn ghost" data-act="listReset">Alle Haken zurücksetzen</button>' : ''}
         <h2>Eintragen</h2>
         <textarea id="listText" rows="2" placeholder="z. B. Stifte, Mappe, Wasserflasche"></textarea>
