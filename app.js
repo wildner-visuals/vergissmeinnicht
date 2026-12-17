@@ -217,9 +217,10 @@
       const groups = groupIds().map((k) => {
         const [icon, title] = all[k];
         const g = items.filter((i) => (all[i.cat] ? i.cat : 'sonst') === k);
-        if (!g.length) return '';
+        const offen = view.nurOffen ? g.filter((i) => !(back ? i.back || i.left : i.packed)) : g;
+        if (!offen.length) return '';
         const n = g.filter((i) => back ? i.back || i.left : i.packed).length;
-        const body = view.mode === 'case' ? `<div class="grid">${g.map(render1).join('')}</div>` : `<ul class="list">${g.map(render1).join('')}</ul>`;
+        const body = view.mode === 'case' ? `<div class="grid">${offen.map(render1).join('')}</div>` : `<ul class="list">${offen.map(render1).join('')}</ul>`;
         return `<h2>${icon} ${esc(title)} · ${n}/${g.length}</h2>${body}`;
       }).join('');
       const edit = t.items.find((i) => i.id === view.item);
@@ -235,6 +236,7 @@
           : back && !items.length ? 'Noch nichts als gepackt abgehakt. Erst unter „Packen“ abhaken, was mitkommt.'
           : `<b>${done} von ${items.length}</b> ${back ? 'wieder drin' : 'gepackt'}`}
           <div class="bar"><i style="width:${items.length ? done / items.length * 100 : 0}%"></i></div></div>
+        ${items.length > done && done > 0 ? `<button class="link" data-act="offen" aria-pressed="${!!view.nurOffen}">${view.nurOffen ? '👀 Alles zeigen' : '🎯 Nur zeigen, was noch fehlt'}</button>` : ''}
         ${back ? '' : gewichtHtml(t)}
         <button class="link" data-act="groups">↕️ Gruppen ordnen</button>
         ${view.mode === 'case' ? `<div class="suitcase">${groups}</div>` : groups}
@@ -472,6 +474,7 @@
       data.order = ids;
       save(); render();
     },
+    offen: () => { view.nurOffen = !view.nurOffen; render(); },
     groupAdd: () => {
       const name = document.getElementById('groupName').value.trim().slice(0, 40);
       if (!name) return toast('Bitte einen Namen eintippen.');
