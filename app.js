@@ -228,6 +228,8 @@
       return `<button class="back" data-act="home">‹ Alle Reisen</button>
         <header class="hero">${HERO}<div><div class="trip-kopf"><h1>${esc(t.place)}</h1>${countdown(t)}</div><p>${fmt(t.from)} – ${fmt(t.to)} · ${L.tripDays(t.from, t.to)} Tage</p></div></header>
         ${remind ? '<button class="banner btn" data-act="phase" data-phase="back" style="background:var(--yellow);color:#17213a">🌙 Letzte Nacht? Jetzt gegenchecken, ob alles wieder dabei ist.</button>' : ''}
+        ${back ? '' : hausKarte(t)}
+        <details class="card notiz"${t.notiz ? ' open' : ''}><summary>📝 Notiz für die Reise</summary><textarea id="tripNotiz" rows="3" placeholder="z. B. Schlüssel beim Nachbarn, Pflanzen gießen">${esc(t.notiz || '')}</textarea></details>
         ${weather}
         <div class="seg"><button data-act="phase" data-phase="pack" aria-pressed="${!back}">🧳 Packen</button><button data-act="phase" data-phase="back" aria-pressed="${back}">🏠 Rückreise</button></div>
         <div class="seg klein"><button data-act="mode" data-mode="list" aria-pressed="${view.mode !== 'case'}">Liste</button><button data-act="mode" data-mode="case" aria-pressed="${view.mode === 'case'}">Koffer-Ansicht</button></div>
@@ -457,6 +459,26 @@
   const newDraft = (t) => t
     ? { id: t.id, place: t.place, geo: t.geo, from: t.from, to: t.to, types: [...t.types], extras: [...t.extras], travel: t.travel }
     : { place: '', geo: null, from: L.addDays(today(), 7), to: L.addDays(today(), 14), types: [], extras: [], travel: 'auto' };
+
+  /* Haus-Check vor der Abreise: fünf feste Punkte, je Reise abhakbar */
+  const HAUS = ['Herd und Geräte aus', 'Fenster zu', 'Wasser abgestellt', 'Tür abgeschlossen', 'Pflanzen versorgt'];
+  const hausKarte = (t) => {
+    const h = t.haus || {};
+    return `<div class="card haus"><b>🏠 Vor der Abreise</b>${HAUS.map((x, i) => `<label class="haken"><input type="checkbox" data-haus="${i}" ${h[i] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>`;
+  };
+  app.addEventListener('change', (e) => {
+    const t = current();
+    if (!t || e.target.dataset.haus === undefined) return;
+    t.haus = t.haus || {};
+    t.haus[e.target.dataset.haus] = e.target.checked;
+    save();
+  });
+  app.addEventListener('input', (e) => {
+    const t = current();
+    if (!t || e.target.id !== 'tripNotiz') return;
+    t.notiz = e.target.value;
+    save();
+  });
 
   const actions = {
     home: () => go({ page: 'home' }),
