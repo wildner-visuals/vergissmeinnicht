@@ -37,10 +37,22 @@
     }
     return x.responseText ? JSON.parse(x.responseText) : null;
   };
+  // Heute-Einträge für die Gruppe (Cockpit „Heute“): Reisen mit ungepackten Dingen, Listen mit offenen Punkten
+  const feedVon = (roh) => {
+    try {
+      const d = JSON.parse(roh), pad = n => String(n).padStart(2, '0'), n = new Date(), FR = 'Reisen: noch nicht gepackt', FL = 'Listen: noch offen';
+      const tag = n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate());
+      const reisen = (d.trips || []).filter(t => t.to >= tag).map(t => ({ t, o: (t.items || []).filter(i => !i.packed).length })).filter(x => x.o)
+        .map(({ t, o }) => ({ funktion: FR, titel: t.place, zeit: (t.from > tag ? t.from : tag) + 'T08:00:00', details: o + ' noch nicht gepackt' }));
+      const listen = (d.lists || []).map(l => ({ l, o: (l.items || []).filter(i => !i.done).length })).filter(x => x.o)
+        .map(({ l, o }) => ({ funktion: FL, titel: (l.icon ? l.icon + ' ' : '') + l.name, zeit: tag + 'T08:00:00', details: o + ' offen' }));
+      return { funktionen: [FR, FL], heute: reisen.concat(listen) };
+    } catch (e) { return {}; }
+  };
   const hochladen = (code) => {
     const roh = localStorage.getItem(KEY);
     if (roh == null || !code) return;
-    rpc('grp_speichern', { p_code: code, p_app: APP, p_data: { roh: roh } });
+    rpc('grp_speichern', { p_code: code, p_app: APP, p_data: Object.assign({ roh: roh }, feedVon(roh)) });
     eingang.call(localStorage, OFFEN_K, '0');
   };
   const offeneUebertragen = () => { if (aktivCode() && localStorage.getItem(OFFEN_K) === '1') hochladen(aktivCode()); };
