@@ -1,9 +1,11 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-18-offen';
+  const NEWS_ID = '2026-12-18-haus';
   const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
+    ['Vor der Abreise:', 'Fünf Punkte für zu Hause, z. B. Herd aus und Tür zu, zum Abhaken in jeder Reise.'],
+    ['Notiz:', 'Je Reise eine kurze Notiz, z. B. wer den Schlüssel hat.'],
     ['Nur was fehlt:', 'Beim Packen blendet ein Tipp alles aus, was schon drin ist.'],
     ['Nachts am Lagerplatz:', 'Im Dunkelmodus zeigt das Titelbild jetzt Mond und Sterne statt Sonnenuntergang.'],
     ['Aufgeräumt:', 'Packen und Rückreise stehen im Vordergrund, die Symbole zum Ändern und Entfernen sind größer.'],
