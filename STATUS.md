@@ -1,4 +1,4 @@
-# Stand 27.11.2026
+# Stand 17.12.2026 (Kopfzeile war 27.11.2026, korrigiert beim Aufräum-Check 20.12.2026)
 
 Version 2 online (Gruppen, Angeln, Abenteuer-Design), Julius testet.
 
