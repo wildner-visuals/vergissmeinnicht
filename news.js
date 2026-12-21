@@ -1,9 +1,10 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-18-haus';
+  const NEWS_ID = '2026-12-18-haus-fein';
   const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
+    ['Feinschliff:', 'Knöpfe reagieren beim Antippen, Überschriften brechen sauberer um, Support und Account verdecken beim Scrollen nichts mehr und die Anmeldung trägt die Farbe der App.'],
     ['Vor der Abreise:', 'Fünf Punkte für zu Hause, z. B. Herd aus und Tür zu, zum Abhaken in jeder Reise.'],
     ['Notiz:', 'Je Reise eine kurze Notiz, z. B. wer den Schlüssel hat.'],
     ['Nur was fehlt:', 'Beim Packen blendet ein Tipp alles aus, was schon drin ist.'],

@@ -21,3 +21,6 @@ Version 2 online (Gruppen, Angeln, Abenteuer-Design), Julius testet.
 - Stift und Kreuz als klare Strich-Symbole, Auswahlfelder mit eigenem Pfeil, Wettertage über die volle Breite, Abstand vor Listen, Trennstriche in der Koffer-Ansicht.
 - Neuigkeiten-Fenster wie die übrigen Fenster, Statusleiste (theme-color) passend zu hell und dunkel.
 - Offen: auf echtem iPhone ansehen.
+
+## 21.12.2026 Feinschliff-Durchgang
+- Knöpfe reagieren beim Antippen, sauberere Überschriften, sichtbarer Tastaturfokus; wo vorhanden: Support/Account scrollen mit statt zu verdecken, Anmelde-Tor in App-Farbe mit Symbol. Warum: Julius wollte alle Apps schöner und feiner. Geprüft: Mac (headless, erfundene Daten), nicht am iPhone.
