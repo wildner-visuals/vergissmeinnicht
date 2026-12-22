@@ -14,7 +14,11 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
-<style>html,body{touch-action:pan-x pan-y}.haus, .notiz { display: grid; gap: 8px; }
+<style>html,body{touch-action:pan-x pan-y}.haus summary, .notiz summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; justify-content: space-between; gap: 8px; }
+.haus summary::after, .notiz summary::after { content: "▾"; opacity: .6; }
+.haus[open] summary::after, .notiz[open] summary::after { content: "▴"; }
+details.haus, details.notiz { padding-top: 6px; padding-bottom: 6px; }
+.haus[open], .notiz[open] { padding-bottom: 14px; }
 .haus .haken { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 16px; }
 .haus input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent, #5ef2c2); }
 .notiz textarea { width: 100%; box-sizing: border-box; border-radius: 12px; padding: 10px; font: inherit; }

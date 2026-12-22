@@ -181,3 +181,8 @@ button:active:not(:disabled) { scale: .97; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (hover: hover) { button:hover:not(:disabled) { filter: brightness(1.07); } }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+/* Ganze Gruppe abhaken, Haus-Hinweis */
+.gruppenkopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gruppenkopf .alle { flex: none; min-height: 44px; padding: 0 14px; border-radius: 99px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-size: 13px; opacity: .75; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.haus-offen { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; }

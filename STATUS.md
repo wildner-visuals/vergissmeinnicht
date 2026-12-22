@@ -24,3 +24,8 @@ Version 2 online (Gruppen, Angeln, Abenteuer-Design), Julius testet.
 
 ## 21.12.2026 Feinschliff-Durchgang
 - Knöpfe reagieren beim Antippen, sauberere Überschriften, sichtbarer Tastaturfokus; wo vorhanden: Support/Account scrollen mit statt zu verdecken, Anmelde-Tor in App-Farbe mit Symbol. Warum: Julius wollte alle Apps schöner und feiner. Geprüft: Mac (headless, erfundene Daten), nicht am iPhone.
+
+## 22.12.2026, tiefe Prüfung (v53)
+- Behoben: Export und Import verloren Reise-Notiz und Haus-Check; unvollständige Reisen im Speicher ließen die Seite leer.
+- Ergänzt: „✓ alle“ je Gruppe (mit Rückgängig); Hinweis auf offenen Haus-Check auf der Startseite am Tag vor der Abreise. Warum: weniger Tippen, nichts zu Hause vergessen.
+- Offen: nicht am iPhone getestet; Wetterabruf im Test gesperrt.

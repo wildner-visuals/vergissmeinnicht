@@ -10,7 +10,10 @@
       if (d && Array.isArray(d.trips)) {
         const own = d.own || [];
         // "Schuhe" gehört seit Version 2 zu den Anziehsachen
-        [...own, ...d.trips.flatMap((t) => t.items)].forEach((i) => { if (i.cat === 'schuhe') i.cat = 'kleidung'; });
+        [...own, ...d.trips.flatMap((t) => (t && t.items) || [])].forEach((i) => { if (i.cat === 'schuhe') i.cat = 'kleidung'; });
+        // Unvollständige Einträge (z. B. aus einem alten Cloud-Stand) dürfen die Seite nicht leer lassen
+        d.trips = d.trips.filter((t) => t && t.from && t.to && Array.isArray(t.items));
+        d.trips.forEach((t) => { t.removed = t.removed || []; t.types = t.types || []; t.extras = t.extras || []; });
         return { trips: d.trips, own, groups: d.groups || [], order: d.order || [], lists: d.lists || [] };
       }
     } catch (e) { /* leerer Start */ }
@@ -164,7 +167,7 @@
         <button class="btn" data-act="new">＋ Neue Reise</button>
         ${list.length ? '<h2>Meine Reisen</h2>' : '<div class="card leer"><span aria-hidden="true">🧭</span><b>Noch keine Reise geplant</b><p class="muted small">Tipp oben auf „Neue Reise“: Ziel und Zeitraum rein, dann schlägt dir die App eine Packliste nach Wetter und Urlaubsart vor.</p></div>'}
         ${list.map((t) => { const s = status(t); return `<button class="card trip" data-act="open" data-id="${t.id}">
-          <span class="trip-kopf"><b>📍 ${esc(t.place)}</b>${countdown(t)}</span><span class="muted small">${fmt(t.from)} – ${fmt(t.to)} · ${s.text}</span>
+          <span class="trip-kopf"><b>📍 ${esc(t.place)}</b>${countdown(t)}</span><span class="muted small">${fmt(t.from)} – ${fmt(t.to)} · ${s.text}</span>${hausOffen(t)}
           <div class="bar"><i style="width:${s.all ? s.done / s.all * 100 : 0}%"></i></div></button>`; }).join('')}
         <button class="btn ghost" data-act="own">⭐ Meine Stammsachen (${data.own.length})</button>
         <button class="btn ghost" data-act="lists">🗂️ Alltagslisten (${data.lists.length})</button>
@@ -221,7 +224,8 @@
         if (!offen.length) return '';
         const n = g.filter((i) => back ? i.back || i.left : i.packed).length;
         const body = view.mode === 'case' ? `<div class="grid">${offen.map(render1).join('')}</div>` : `<ul class="list">${offen.map(render1).join('')}</ul>`;
-        return `<h2>${icon} ${esc(title)} · ${n}/${g.length}</h2>${body}`;
+        const alle = n < g.length ? `<button class="alle" data-act="tickGroup" data-group="${k}" aria-label="Alles in ${esc(title)} abhaken">✓ alle</button>` : '';
+        return `<h2 class="gruppenkopf"><span>${icon} ${esc(title)} · ${n}/${g.length}</span>${alle}</h2>${body}`;
       }).join('');
       const edit = t.items.find((i) => i.id === view.item);
 
@@ -229,7 +233,7 @@
         <header class="hero">${HERO}<div><div class="trip-kopf"><h1>${esc(t.place)}</h1>${countdown(t)}</div><p>${fmt(t.from)} – ${fmt(t.to)} · ${L.tripDays(t.from, t.to)} Tage</p></div></header>
         ${remind ? '<button class="banner btn" data-act="phase" data-phase="back" style="background:var(--yellow);color:#17213a">🌙 Letzte Nacht? Jetzt gegenchecken, ob alles wieder dabei ist.</button>' : ''}
         ${back ? '' : hausKarte(t)}
-        <details class="card notiz"${t.notiz ? ' open' : ''}><summary>📝 Notiz für die Reise</summary><textarea id="tripNotiz" rows="3" placeholder="z. B. Schlüssel beim Nachbarn, Pflanzen gießen">${esc(t.notiz || '')}</textarea></details>
+        <details class="card notiz"${t.notiz ? ' open' : ''}><summary><span>📝 Notiz für die Reise</span></summary><textarea id="tripNotiz" rows="3" placeholder="z. B. Schlüssel beim Nachbarn, Pflanzen gießen">${esc(t.notiz || '')}</textarea></details>
         ${weather}
         <div class="seg"><button data-act="phase" data-phase="pack" aria-pressed="${!back}">🧳 Packen</button><button data-act="phase" data-phase="back" aria-pressed="${back}">🏠 Rückreise</button></div>
         <div class="seg klein"><button data-act="mode" data-mode="list" aria-pressed="${view.mode !== 'case'}">Liste</button><button data-act="mode" data-mode="case" aria-pressed="${view.mode === 'case'}">Koffer-Ansicht</button></div>
@@ -462,9 +466,19 @@
 
   /* Haus-Check vor der Abreise: fünf feste Punkte, je Reise abhakbar */
   const HAUS = ['Herd und Geräte aus', 'Fenster zu', 'Wasser abgestellt', 'Tür abgeschlossen', 'Pflanzen versorgt'];
+  // Am Tag vor der Abreise und am Abreisetag an offene Punkte zu Hause erinnern
+  const hausOffen = (t) => {
+    if (today() < L.addDays(t.from, -1) || today() > t.from) return '';
+    const n = HAUS.filter((_, i) => !(t.haus || {})[i]).length;
+    return n ? `<span class="haus-offen">🏠 Noch ${n} ${n === 1 ? 'Punkt' : 'Punkte'} vor der Abreise</span>` : '';
+  };
   const hausKarte = (t) => {
     const h = t.haus || {};
-    return `<div class="card haus"><b>🏠 Vor der Abreise</b>${HAUS.map((x, i) => `<label class="haken"><input type="checkbox" data-haus="${i}" ${h[i] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</div>`;
+    // Eingeklappt, bis die Abreise nah ist: die Packliste steht sonst erst weit unten
+    const fertig = HAUS.filter((_, i) => h[i]).length;
+    const nah = today() >= L.addDays(t.from, -1) && today() <= t.from && fertig < HAUS.length;
+    const offen = view.hausOffen !== undefined ? view.hausOffen : nah;
+    return `<details class="card haus"${offen ? ' open' : ''}><summary><span>🏠 Vor der Abreise · <span id="haus-zahl">${fertig}/${HAUS.length}</span></span></summary>${HAUS.map((x, i) => `<label class="haken"><input type="checkbox" data-haus="${i}" ${h[i] ? 'checked' : ''}> ${esc(x)}</label>`).join('')}</details>`;
   };
   app.addEventListener('change', (e) => {
     const t = current();
@@ -472,6 +486,8 @@
     t.haus = t.haus || {};
     t.haus[e.target.dataset.haus] = e.target.checked;
     save();
+    const zahl = document.getElementById('haus-zahl');
+    if (zahl) zahl.textContent = `${HAUS.filter((_, i) => t.haus[i]).length}/${HAUS.length}`;
   });
   app.addEventListener('input', (e) => {
     const t = current();
@@ -551,6 +567,18 @@
       save(); render();
       const neu = app.querySelector(`[data-act="tick"][data-id="${i.id}"]`);
       if (neu && neu.getAttribute('aria-pressed') === 'true') { neu.classList.add('hit'); if (navigator.vibrate) navigator.vibrate(10); }
+    },
+    tickGroup: (el) => {
+      const all = cats();
+      const back = view.phase === 'back';
+      const offen = current().items.filter((i) => (all[i.cat] ? i.cat : 'sonst') === el.dataset.group && (back ? i.packed && !i.back && !i.left : !i.packed));
+      if (!offen.length) return;
+      offen.forEach((i) => { if (back) i.back = true; else i.packed = true; });
+      save(); render();
+      toast(`${offen.length} abgehakt.`, () => {
+        offen.forEach((i) => { if (back) i.back = false; else i.packed = false; });
+        save(); render();
+      });
     },
     left: (el) => {
       const i = current().items.find((x) => x.id === el.dataset.id);
@@ -710,6 +738,8 @@
         geo: t.geo ? { name: str(t.geo.name), region: str(t.geo.region), lat: Number(t.geo.lat), lon: Number(t.geo.lon) } : null,
         types: keys(t.types, L.TYPES), extras: keys(t.extras, L.EXTRAS), travel: Object.hasOwn(L.TRAVEL, t.travel) ? t.travel : 'auto',
         weather: null, removed: (t.removed || []).map(str),
+        ...(t.notiz ? { notiz: String(t.notiz).slice(0, 2000) } : {}),
+        ...(t.haus ? { haus: Object.fromEntries(HAUS.map((_, i) => [i, !!t.haus[i]])) } : {}),
         ...(t.limit ? { limit: Object.fromEntries(['koffer', 'hand'].filter((k) => Number(t.limit[k]) >= 0).map((k) => [k, Math.min(200, Number(t.limit[k]))])) } : {}),
         items: t.items.map((i) => {
           const cat = group(i.cat);
@@ -761,7 +791,7 @@
     addEventListener('pointerup', end);
     addEventListener('pointercancel', end);
   });
-  app.addEventListener('toggle', (e) => { if (e.target.classList.contains('gewicht')) view.gewicht = e.target.open; }, true);
+  app.addEventListener('toggle', (e) => { if (e.target.classList.contains('gewicht')) view.gewicht = e.target.open; if (e.target.classList.contains('haus')) view.hausOffen = e.target.open; }, true);
   app.addEventListener('change', async (e) => {
     if (e.target.id === 'itemG') {
       const i = current().items.find((x) => x.id === view.item);
