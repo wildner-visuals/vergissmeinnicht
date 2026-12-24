@@ -171,7 +171,7 @@
       let qty = 1;
       const m = s.match(/^(\d{1,2}|[a-zäöü]+)\s*(?:x|mal)?\s+(.+)$/i);
       if (m && (/^\d/.test(m[1]) || NUMBERS[norm(m[1])])) {
-        qty = Number(m[1]) || NUMBERS[norm(m[1])];
+        qty = Number(m[1]) || NUMBERS[norm(m[1])] || 1;
         s = m[2].replace(FILLER, '');
       }
       // Diktat ohne Kommas: nur trennen, wenn jedes Wort eine bekannte Sache ist

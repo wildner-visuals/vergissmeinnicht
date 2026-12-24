@@ -114,7 +114,7 @@
   /* ---------- Ansichten ---------- */
   const status = (t) => {
     const taken = t.items.filter((i) => i.packed);
-    if (today() >= L.addDays(t.to, -1) && taken.length) {
+    if (today() >= L.addDays(t.to, -1) && today() >= t.from && taken.length) {
       const n = taken.filter((i) => i.back || i.left).length;
       return { done: n, all: taken.length, text: `${n} von ${taken.length} wieder drin` };
     }
@@ -175,7 +175,7 @@
         <button class="btn ghost" data-act="groups">↕️ Gruppen ordnen</button>
         <h2>Sicherung</h2>
         <div class="row"><button class="btn ghost" data-act="export">Exportieren</button><label class="btn ghost" style="margin:12px 0 0">Importieren<input type="file" accept="application/json,.json" id="import" hidden></label></div>
-        <p class="muted small" style="margin-top:14px">Deine Listen bleiben auf diesem Gerät. Für das Wetter gehen nur Ort und Zeitraum an Open-Meteo.</p>
+        <p class="muted small" style="margin-top:14px">Deine Listen liegen auf diesem Gerät und in deinem Account. Für das Wetter gehen nur Ort und Zeitraum an Open-Meteo.</p>
         <div class="push-platz" data-push-platz></div>`;
     },
 
@@ -205,7 +205,7 @@
           <p class="muted small">${w.kind === 'forecast' ? 'Vorhersage vom ' + fmt(w.fetched) : 'Typisches Wetter: Schnitt derselben Tage aus den letzten 3 Jahren'}</p>
           ${w.days.length ? `<div class="forecast">${w.days.map((d) => `<div>${fmt(d.date, { weekday: 'short' })}<span>${symbol(d.code)}</span>${Math.round(d.max)}°</div>`).join('')}</div>` : ''}</div>`
         : `<div class="card muted small">${t.geo ? 'Wetter noch nicht geladen (Netz nötig).' : 'Kein Ort gefunden, daher kein Wetter.'}${t.geo ? '' : '<button class="link" data-act="edit">📍 Ort festlegen →</button>'}</div>`;
-      const remind = !back && today() >= L.addDays(t.to, -1) && today() <= t.to;
+      const remind = !back && today() >= t.from && today() >= L.addDays(t.to, -1) && today() <= t.to;
 
       const render1 = (i) => {
         const on = back ? i.back : i.packed;
@@ -243,7 +243,7 @@
           : back && !items.length ? 'Noch nichts als gepackt abgehakt. Erst unter „Packen“ abhaken, was mitkommt.'
           : `<b>${done} von ${items.length}</b> ${back ? 'wieder drin' : 'gepackt'}`}
           <div class="bar"><i style="width:${items.length ? done / items.length * 100 : 0}%"></i></div></div>
-        ${items.length > done && done > 0 ? `<button class="link" data-act="offen" aria-pressed="${!!view.nurOffen}">${view.nurOffen ? '👀 Alles zeigen' : '🎯 Nur zeigen, was noch fehlt'}</button>` : ''}
+        ${view.nurOffen || (items.length > done && done > 0) ? `<button class="link" data-act="offen" aria-pressed="${!!view.nurOffen}">${view.nurOffen ? '👀 Alles zeigen' : '🎯 Nur zeigen, was noch fehlt'}</button>` : ''}
         ${back ? '' : gewichtHtml(t)}
         <button class="link" data-act="groups">↕️ Gruppen ordnen</button>
         ${view.mode === 'case' ? `<div class="suitcase">${groups}</div>` : groups}
@@ -436,6 +436,13 @@
     if (draft !== d) return; // inzwischen abgebrochen
     let t = data.trips.find((x) => x.id === d.id);
     const changed = !t || t.from !== d.from || t.to !== d.to || JSON.stringify(t.geo) !== JSON.stringify(d.geo);
+    // Erst das Wetter, dann eintragen: Wer beim Warten auf „Zurück“ tippt, soll keine halbe Reise bekommen
+    const geo = d.geo;
+    let wetter = null;
+    if (changed && geo) {
+      try { wetter = await fetchWeather(geo, d.from, d.to); } catch (e) { /* später erneut */ }
+      if (draft !== d) return;
+    }
     if (!t) {
       t = { id: uid(), items: [], removed: [], weather: null };
       const alt = d.copy && data.trips.find((x) => x.id === d.copy);
@@ -449,14 +456,10 @@
       }
       data.trips.push(t);
     }
-    Object.assign(t, { place: d.place, geo: d.geo, from: d.from, to: d.to, types: d.types, extras: d.extras, travel: d.travel });
-    if (changed) t.weather = null;
-    if (changed && t.geo) {
-      try { t.weather = await fetchWeather(t.geo, t.from, t.to); } catch (e) { /* später erneut */ }
-    }
+    Object.assign(t, { place: d.place, geo, from: d.from, to: d.to, types: d.types, extras: d.extras, travel: d.travel });
+    if (changed) t.weather = wetter;
     applySuggestions(t);
     save();
-    if (draft !== d) return;
     draft = null;
     openTrip(t);
   };

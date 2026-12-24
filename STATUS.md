@@ -1,3 +1,7 @@
+## 24.12.2026: Fehlerbehebung (vergissmeinnicht-v59)
+- Tagesausflug fragt am Vorabend nicht mehr nach der Rückreise. „Nur zeigen, was noch fehlt“ bleibt abschaltbar. „Zurück“ beim Wetterladen legt keine Reise an. „0 Socken“ ergibt 1. Text zum Speicherort berichtigt. Warum: Fehler aus der Code-Durchsicht.
+- Geprüft am Mac mit erfundenen Daten, nicht am iPhone.
+
 ## 22.12.2026 abends: Lebender Hintergrund
 - Neu: `szene.js` (gemeinsamer Baustein aus `_gemeinsam`), Motiv: Papierflieger auf Reiserouten. Warum: Julius wollte alle Apps und Websites schöner, mit Animation im Hintergrund; jede soll ein eigenes, passendes Motiv haben.
 - 30 Bilder pro Sekunde, Pause beim Scrollen und im Hintergrund, Standbild bei „Bewegung reduzieren“. Warum: Akku und Lesbarkeit.
