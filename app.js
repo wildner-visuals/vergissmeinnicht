@@ -24,6 +24,7 @@
   let draft = null;      // Formular für neue oder geänderte Reise
   let pending = [];      // erkannte, noch nicht übernommene Sachen
   let dictText = '';
+  window.gruppeBeschaeftigt = () => !!draft || pending.length > 0 || !!dictText; // Angefangenes nicht durch einen Abgleich verwerfen (gruppe.js)
   let recog = null;
 
   const save = () => {
