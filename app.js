@@ -768,6 +768,7 @@
   app.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.id === 'place') { e.preventDefault(); showPlaces(); }
     if (e.key === 'Enter' && e.target.id === 'groupName') { e.preventDefault(); actions.groupAdd(); }
+    if (e.key === 'Enter' && e.target.id === 'listName') { e.preventDefault(); actions.listAdd(); }
   });
   // Bearbeiten-Fenster: Tippen daneben oder Esc schließt
   app.addEventListener('click', (e) => { if (e.target.classList && e.target.classList.contains('overlay') && view.item) actions.closeItem(); });
