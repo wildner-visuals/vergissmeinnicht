@@ -1,3 +1,7 @@
+## 25.12.2026: Optik-Prüfrunde (vergissmeinnicht-v60)
+- Offene Fenster liegen jetzt über den Knöpfen „Support“ und „Code/Account“. Warum: die Knöpfe lagen oben auf dem geöffneten Formular.
+- Geprüft am Mac in Handybreite ohne Netz. Nicht geprüft: iPhone, angemeldet mit echten Daten.
+
 ## 24.12.2026: Fehlerbehebung (vergissmeinnicht-v59)
 - Tagesausflug fragt am Vorabend nicht mehr nach der Rückreise. „Nur zeigen, was noch fehlt“ bleibt abschaltbar. „Zurück“ beim Wetterladen legt keine Reise an. „0 Socken“ ergibt 1. Text zum Speicherort berichtigt. Warum: Fehler aus der Code-Durchsicht.
 - Geprüft am Mac mit erfundenen Daten, nicht am iPhone.
