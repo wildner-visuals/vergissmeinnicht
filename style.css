@@ -76,7 +76,10 @@ ul { list-style: none; }
 .suitcase::before { content: ""; position: absolute; width: 90px; height: 20px; border: 3px solid #8a5a2b; border-bottom: 0; border-radius: 14px 14px 0 0; left: calc(50% - 45px); top: -23px; }
 .add { margin-top: 20px; }
 .mic[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: var(--bg); }
-.preview li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+/* Erkanntes: oben der Name in voller Breite, darunter die Gruppe */
+.preview li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.preview select { grid-column: 2 / -1; grid-row: 2; padding-top: 10px; padding-bottom: 10px; }
+.preview .side { grid-column: 3; grid-row: 1; }
 .results button { display: block; width: 100%; text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin-top: 6px; }
 #toast { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 16px); max-width: 528px; margin: 0 auto; background: var(--fg); color: var(--bg); border-radius: 14px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; z-index: 60; }
 #toast span { flex: 1; } #toast button { font-weight: 800; text-decoration: underline; }

@@ -258,7 +258,7 @@
           <textarea id="dict" rows="2" placeholder="z. B. Stativ, drei T-Shirts und Nackenkissen">${esc(dictText)}</textarea>
           <div class="row"><button class="btn ghost mic" data-act="mic" aria-pressed="${!!recog}">${recog ? '⏹️ Stopp' : '🎤 Diktieren'}</button><button class="btn" data-act="parse">Übernehmen</button></div>
           ${pending.length ? `<div class="card"><b>Erkannt – bitte prüfen</b><ul class="preview">${pending.map((p, n) => `<li><span>${p.icon}</span><span class="grow name">${p.qty > 1 ? p.qty + ' × ' : ''}${esc(p.name)}</span>
-            <select data-pending="${n}" aria-label="Kategorie" style="width:150px">${catOptions(p.cat)}</select><button class="side" data-act="drop" data-n="${n}" aria-label="Verwerfen">${KREUZ}</button></li>`).join('')}</ul>
+            <select data-pending="${n}" aria-label="Kategorie">${catOptions(p.cat)}</select><button class="side" data-act="drop" data-n="${n}" aria-label="Verwerfen">${KREUZ}</button></li>`).join('')}</ul>
             <button class="btn" data-act="addPending">${pending.length} hinzufügen</button></div>` : ''}
         </div>
         <button class="btn ghost" data-act="teilen">📤 Liste als Text teilen</button>
