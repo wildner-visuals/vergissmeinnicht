@@ -1,13 +1,10 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-22-hintergrund';
+  const NEWS_ID = '2026-12-25-feinschliff';
   const TITLE = 'Neu in Vergissmeinnicht';
   const NEWS = [
-    ['Lebendiger Hintergrund:', 'Im Hintergrund fliegen Papierflieger über deine Reiserouten.'],
-    ['Ganze Gruppe:', 'Mit „✓ alle“ hakst du zum Beispiel alle Anziehsachen auf einmal ab, mit Rückgängig.'],
-    ['Vor der Abreise:', 'Der Haus-Check ist eingeklappt, die Startseite zeigt am letzten Tag, was noch offen ist.'],
-    ['Behoben:', 'Deine Sicherung behält jetzt auch Reise-Notiz und Haus-Check.'],
+    ['Diktieren:', 'Name und Gruppe stehen lesbar in zwei Zeilen.'],
   ];
   const KEY = 'vergissmeinnicht.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }
